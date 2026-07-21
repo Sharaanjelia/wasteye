@@ -1,0 +1,198 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Poppins", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-primary: #2E7D32;
+  --color-primary-hover: #1b5e20;
+  --color-secondary: #1976D2;
+  --color-secondary-hover: #0d47a1;
+  --color-accent: #FB8C00;
+  --color-accent-hover: #e65100;
+  --color-brand-bg: #FFFFFF;
+  --color-brand-card: #FFFFFF;
+  --color-brand-border: #E5E7EB;
+  --color-brand-hover: #F5F7FA;
+  
+  --color-success: #4CAF50;
+  --color-warning: #FFC107;
+  --color-danger: #F44336;
+}
+
+/* Custom scrollbar and ambient animation styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(156, 163, 175, 0.3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(156, 163, 175, 0.5);
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* ─── Modern Admin Table Styles ─── */
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Table Base ── */
+.admin-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+/* ── Table Container (wraps the overflow div) ── */
+.admin-table-wrapper {
+  border: 1px solid #D1D5DB;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05), 0 4px 14px rgba(0, 0, 0, 0.03);
+}
+
+/* ── Header ── */
+.admin-table thead th {
+  background-color: #F9FAFB;
+  font-weight: 600;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #374151;
+  padding: 18px 22px;
+  white-space: nowrap;
+  border-bottom: 2px solid #D1D5DB;
+  border-right: 1px solid #E5E7EB;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.admin-table thead th:last-child {
+  border-right: none;
+}
+
+/* ── Body Cells ── */
+.admin-table tbody td {
+  padding: 20px 22px;
+  font-size: 13px;
+  color: #374151;
+  border-bottom: 1px solid #E5E7EB;
+  border-right: 1px solid #E5E7EB;
+  vertical-align: middle;
+  height: 70px;
+}
+.admin-table tbody td:last-child {
+  border-right: none;
+}
+.admin-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ── Zebra Striping ── */
+.admin-table tbody tr:nth-child(odd) {
+  background-color: #ffffff;
+}
+.admin-table tbody tr:nth-child(even) {
+  background-color: #FAFAFA;
+}
+
+/* ── Row Hover ── */
+.admin-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+.admin-table tbody tr:hover {
+  background-color: #ECFDF5 !important;
+}
+
+/* ── Row Entrance Animation ── */
+.admin-table tbody tr {
+  animation: fade-in-up 0.4s ease-out both;
+}
+.admin-table tbody tr:nth-child(1) { animation-delay: 0.03s; }
+.admin-table tbody tr:nth-child(2) { animation-delay: 0.07s; }
+.admin-table tbody tr:nth-child(3) { animation-delay: 0.11s; }
+.admin-table tbody tr:nth-child(4) { animation-delay: 0.15s; }
+.admin-table tbody tr:nth-child(5) { animation-delay: 0.19s; }
+.admin-table tbody tr:nth-child(6) { animation-delay: 0.23s; }
+.admin-table tbody tr:nth-child(7) { animation-delay: 0.27s; }
+.admin-table tbody tr:nth-child(8) { animation-delay: 0.31s; }
+
+/* Badge shadows */
+.badge-shadow-purple {
+  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.18);
+}
+.badge-shadow-orange {
+  box-shadow: 0 1px 4px rgba(251, 140, 0, 0.18);
+}
+.badge-shadow-green {
+  box-shadow: 0 1px 4px rgba(46, 125, 50, 0.18);
+}
+.badge-shadow-status {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/* Modern search box */
+.search-modern {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+.search-modern:focus {
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-color: #2E7D32;
+}
+
+/* Action button hover effect */
+.action-btn {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.action-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+.action-btn:active {
+  transform: translateY(0);
+}
+
+/* Modern card for table container */
+.table-card {
+  border-radius: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 16px rgba(0, 0, 0, 0.03);
+  border: 1px solid #e8ecf1;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+/* Responsive table wrapper */
+@media (max-width: 768px) {
+  .admin-table thead th,
+  .admin-table tbody td {
+    padding: 14px 16px;
+    font-size: 12px;
+    height: auto;
+  }
+}
+

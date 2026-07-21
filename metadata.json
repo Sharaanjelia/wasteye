@@ -1,0 +1,6 @@
+{
+  "name": "WastEye",
+  "description": "Sistem Monitoring Tempat Penampungan Sementara (TPS) Kota Bandung Real-time",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
