@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Activity, Video, MapPin, Bell, UserCheck, CheckCircle2, AlertTriangle, 
   Send, RefreshCw, Layers, Calendar, ClipboardList, CheckCircle, Clock, 
-  Map, FileText, ChevronRight, Download, Users, Sliders, X, Sparkles
+  Map, FileText, ChevronRight, Download, Users, Sliders, X, Sparkles,
+  Truck, TrendingUp, LogIn, LogOut, ShieldAlert, BarChart2, Zap
 } from 'lucide-react';
 import { TPS, NotificationItem } from '../types';
 import SystemArchitectureDocumentation from './SystemArchitectureDocumentation';
@@ -39,16 +40,26 @@ export default function SupervisorRoleDashboard({
   setAttendanceRecords,
   activeSidebarTab
 }: SupervisorRoleDashboardProps) {
-  const [activeTab, setActiveTab] = useState<'overview' | 'monitoring' | 'dispatch' | 'track' | 'history'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'monitoring' | 'dispatch' | 'track' | 'history' | 'kendaraan'>('overview');
   const [filterDistrict, setFilterDistrict] = useState('Semua');
   const [filterStatus, setFilterStatus] = useState('Semua');
+
+  // Vehicle log state
+  const [vehicleLogs, setVehicleLogs] = useState([
+    { id: 'vl-1', plate: 'D-9811-A', driver: 'Budi Setiawan', vehicle: 'Hino Compactor 6M3', tps: 'TPS Gedebage', type: 'Masuk' as 'Masuk' | 'Keluar', time: '07:32', status: 'Normal' },
+    { id: 'vl-2', plate: 'D-8012-Y', driver: 'Siti Aminah', vehicle: 'Dyna Dump Truck', tps: 'TPS Cicadas Mandiri', type: 'Masuk' as 'Masuk' | 'Keluar', time: '08:10', status: 'Normal' },
+    { id: 'vl-3', plate: 'D-9811-A', driver: 'Budi Setiawan', vehicle: 'Hino Compactor 6M3', tps: 'TPS Gedebage', type: 'Keluar' as 'Masuk' | 'Keluar', time: '09:45', status: 'Selesai' },
+    { id: 'vl-4', plate: 'D-9031-G', driver: 'Rahmat Heriyadi', vehicle: 'Isuzu Elf Compactor', tps: 'TPS Pasir Kaliki', type: 'Masuk' as 'Masuk' | 'Keluar', time: '10:05', status: 'Dalam Proses' },
+    { id: 'vl-5', plate: 'D-8124-T', driver: 'Agus Santoso', vehicle: 'Toyota Hilux Bak', tps: 'TPS Tamansari', type: 'Masuk' as 'Masuk' | 'Keluar', time: '11:20', status: 'Terlambat' },
+  ]);
+
 
   // Sync horizontal tabs with sidebar navigation clicks
   useEffect(() => {
     if (activeSidebarTab) {
       if (activeSidebarTab === 'dashboard') {
         setActiveTab('overview');
-      } else if (['monitoring', 'dispatch', 'track', 'history'].includes(activeSidebarTab)) {
+      } else if (['monitoring', 'dispatch', 'track', 'history', 'kendaraan'].includes(activeSidebarTab)) {
         setActiveTab(activeSidebarTab as any);
       }
     }
@@ -61,8 +72,93 @@ export default function SupervisorRoleDashboard({
   const [dispatchDeadline, setDispatchDeadline] = useState('2 Jam');
   const [dispatchNotes, setDispatchNotes] = useState('');
 
+  // Quick Dispatch 2-Click State
+  const [quickDispatchTps, setQuickDispatchTps] = useState<TPS | null>(null);
+  const [quickDispatchWorkerId, setQuickDispatchWorkerId] = useState('');
+  const [quickDispatchNotes, setQuickDispatchNotes] = useState('');
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'warning' } | null>(null);
+
+  const showToast = (message: string, type: 'success' | 'info' | 'warning' = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  const openQuickDispatch = (tps: TPS) => {
+    setQuickDispatchTps(tps);
+    // Find first on-duty worker who is checked in
+    const onDutyWorker = fieldWorkers.find(w => attendanceRecords[w.id]?.checkedIn && !attendanceRecords[w.id]?.checkedOut);
+    setQuickDispatchWorkerId(onDutyWorker?.id || fieldWorkers[0]?.id || '');
+    setQuickDispatchNotes(`Perintah Prioritas Cepat: Segera lakukan pengosongan muatan di ${tps.name}, volume sensor ${tps.volume}%.`);
+  };
+
+  const handleExecuteQuickDispatch = () => {
+    if (!quickDispatchTps || !quickDispatchWorkerId) return;
+    const worker = fieldWorkers.find(w => w.id === quickDispatchWorkerId);
+    if (!worker) return;
+
+    // Attendance check
+    const attendance = attendanceRecords[quickDispatchWorkerId];
+    if (attendance && !attendance.checkedIn) {
+      if (!window.confirm(`Perhatian: ${worker.name} belum tercatat Check-In hari ini. Lanjutkan penugasan cepat?`)) {
+        return;
+      }
+    }
+
+    const newTask = {
+      id: `task-quick-${Date.now()}`,
+      tpsId: quickDispatchTps.id,
+      tpsName: quickDispatchTps.name,
+      assignedTo: worker.name,
+      assignedToId: quickDispatchWorkerId,
+      status: 'Menunggu' as const,
+      priority: 'Tinggi' as const,
+      deadline: '1 Jam (Kritis)',
+      supervisorNotes: quickDispatchNotes || 'Segera bersihkan dan kembalikan ke volume normal.',
+      assignedAt: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      completedAt: '',
+      photoBefore: 'https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?auto=format&fit=crop&q=80&w=400',
+      photoAfter: '',
+      operatorNotes: ''
+    };
+
+    setTasks(prev => [newTask, ...prev]);
+
+    setNotifications(prev => [
+      {
+        id: `notif-assign-${Date.now()}`,
+        tpsId: quickDispatchTps.id,
+        tpsName: quickDispatchTps.name,
+        message: `⚡ QUICK DISPATCH: ${worker.name} ditugaskan ke ${quickDispatchTps.name} (Volume: ${quickDispatchTps.volume}%)`,
+        status: 'Penuh',
+        timestamp: 'Baru saja',
+        read: false
+      },
+      ...prev
+    ]);
+
+    setFieldWorkers(prev => prev.map(w => w.id === quickDispatchWorkerId ? { ...w, status: 'Sedang Jalan' } : w));
+
+    pushAuditLog(
+      'Quick Dispatch Kritis',
+      'System',
+      `Supervisor menugaskan ${worker.name} ke ${quickDispatchTps.name} via Quick Dispatch (Prioritas: Tinggi)`
+    );
+
+    showToast(`⚡ Tugas instan terkirim ke ${worker.name} untuk ${quickDispatchTps.name}!`, 'success');
+    setQuickDispatchTps(null);
+  };
+
   // Auto-fill form helper
   const criticalTpsList = useMemo(() => tpsList.filter(t => t.volume >= 70), [tpsList]);
+
+  // Anomaly list (must be after criticalTpsList)
+  const anomalyList = useMemo(() => [
+    ...fieldWorkers
+      .filter(w => !attendanceRecords[w.id]?.checkedIn)
+      .map(w => ({ id: `anom-abs-${w.id}`, type: 'Kehadiran', level: 'Tinggi' as const, msg: `${w.name} belum check-in hingga saat ini`, time: 'Hari ini' })),
+    ...(vehicleLogs.filter(v => v.status === 'Terlambat').map(v => ({ id: `anom-truck-${v.id}`, type: 'Kendaraan', level: 'Sedang' as const, msg: `Truk ${v.plate} (${v.driver}) melebihi estimasi waktu di ${v.tps}`, time: v.time }))),
+    ...(criticalTpsList.length > 0 ? [{ id: 'anom-tps-1', type: 'Volume TPS', level: 'Tinggi' as const, msg: `${criticalTpsList.length} TPS melewati batas volume kritis (>85%)`, time: 'Real-time' }] : []),
+  ], [fieldWorkers, attendanceRecords, vehicleLogs, criticalTpsList]);
 
   const handleSendAssignment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -143,6 +239,23 @@ export default function SupervisorRoleDashboard({
     }, 800);
   };
 
+  // Add vehicle log entry
+  const handleAddVehicleLog = (type: 'Masuk' | 'Keluar') => {
+    const worker = fieldWorkers[0];
+    const newLog = {
+      id: `vl-${Date.now()}`,
+      plate: 'D-9811-A',
+      driver: worker.name,
+      vehicle: 'Hino Compactor 6M3',
+      tps: 'TPS Babakan Siliwangi',
+      type,
+      time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+      status: type === 'Masuk' ? 'Dalam Proses' : 'Selesai'
+    };
+    setVehicleLogs(prev => [newLog, ...prev]);
+    pushAuditLog(`Kendaraan ${type}`, 'System', `Truk ${newLog.plate} (${newLog.driver}) ${type} TPS ${newLog.tps} pukul ${newLog.time}`);
+  };
+
   return (
     <div className="space-y-6 text-slate-800">
       {/* HEADER PORTAL */}
@@ -161,23 +274,44 @@ export default function SupervisorRoleDashboard({
 
         {/* ALERTS TICKER CARD */}
         {criticalTpsList.length > 0 && (
-          <div className="bg-red-50 p-4 rounded-2xl border border-red-200 flex items-center gap-3 animate-pulse">
-            <AlertTriangle className="text-danger shrink-0 animate-bounce" size={20} />
-            <div>
-              <span className="text-red-700 font-bold block text-[11px]">VOLUME KRITIS</span>
-              <span className="text-[10px] text-slate-600 block mt-0.5">{criticalTpsList.length} TPS melebihi batas {criticalTpsList[0]?.volume}%!</span>
+          <div className="bg-red-50 p-4 rounded-2xl border-2 border-red-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center shrink-0 border border-red-200">
+                <AlertTriangle className="text-red-600 animate-bounce" size={22} />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-red-700 font-extrabold text-xs tracking-wide">
+                    VOLUME KRITIS ({criticalTpsList.length} TITIK TPS MELEBIHI BATAS)
+                  </span>
+                  <span className="px-2 py-0.5 rounded text-[10px] font-black bg-red-600 text-white animate-pulse">
+                    EMERGENCY
+                  </span>
+                </div>
+                <span className="text-xs text-slate-600 block mt-0.5 font-medium">
+                  {criticalTpsList[0]?.name} mencapai volume {criticalTpsList[0]?.volume}%. Siapkan evakuasi armada!
+                </span>
+              </div>
             </div>
+            <button
+              onClick={() => openQuickDispatch(criticalTpsList[0])}
+              className="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-md flex items-center gap-2 cursor-pointer transition-all hover:scale-105 shrink-0"
+            >
+              <Zap size={15} className="fill-current text-amber-300" />
+              ⚡ Quick Dispatch
+            </button>
           </div>
         )}
       </div>
+
 
 
       {/* TAB CONTENT 1: OVERVIEW STATISTICS */}
       {activeTab === 'overview' && (
         <div className="space-y-6 animate-fade-in">
           
-          {/* STATS BENTO GRIDS */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {/* STATS BENTO GRIDS - 6 cards */}
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-mono text-slate-400 block font-bold">TPS OVERFLOW (⚠️)</span>
@@ -190,7 +324,7 @@ export default function SupervisorRoleDashboard({
 
             <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-mono text-slate-400 block font-bold">TOTAL PENUGASAN AKTIF</span>
+                <span className="text-[10px] font-mono text-slate-400 block font-bold">PENUGASAN AKTIF</span>
                 <strong className="text-2xl font-extrabold text-slate-900">{tasks.filter(t => t.status !== 'Selesai').length}</strong>
               </div>
               <div className="p-3 bg-blue-50 text-secondary rounded-xl border border-blue-100">
@@ -200,9 +334,9 @@ export default function SupervisorRoleDashboard({
 
             <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-mono text-slate-400 block font-bold">OPERATOR SIAGA (CHECK-IN)</span>
+                <span className="text-[10px] font-mono text-slate-400 block font-bold">OPERATOR SIAGA</span>
                 <strong className="text-2xl font-extrabold text-slate-900">
-                  {Object.values(attendanceRecords).filter(r => r.checkedIn && !r.checkedOut).length} / {fieldWorkers.length}
+                  {Object.values(attendanceRecords).filter(r => r.checkedIn && !r.checkedOut).length}/{fieldWorkers.length}
                 </strong>
               </div>
               <div className="p-3 bg-green-50 text-primary rounded-xl border border-green-100">
@@ -212,11 +346,94 @@ export default function SupervisorRoleDashboard({
 
             <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-mono text-slate-400 block font-bold">SAMPAH TERANGKUT HARI INI</span>
+                <span className="text-[10px] font-mono text-slate-400 block font-bold">SAMPAH TERANGKUT</span>
                 <strong className="text-2xl font-extrabold text-slate-900">14.5 Ton</strong>
               </div>
               <div className="p-3 bg-green-50 text-primary rounded-xl border border-green-100">
                 <CheckCircle2 size={20} />
+              </div>
+            </div>
+
+            {/* NEW: Efisiensi Kehadiran */}
+            <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-mono text-slate-400 block font-bold">% KEHADIRAN HARI INI</span>
+                <strong className="text-2xl font-extrabold text-indigo-600">
+                  {Math.round((Object.values(attendanceRecords).filter((r: any) => r.checkedIn).length / Math.max(fieldWorkers.length, 1)) * 100)}%
+                </strong>
+              </div>
+              <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100">
+                <TrendingUp size={20} />
+              </div>
+            </div>
+
+            {/* NEW: Utilisasi Truk */}
+            <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between">
+              <div>
+                <span className="text-[10px] font-mono text-slate-400 block font-bold">TRUK AKTIF</span>
+                <strong className="text-2xl font-extrabold text-amber-600">
+                  {vehicleLogs.filter(v => v.type === 'Masuk' && v.status !== 'Selesai').length}/{fieldWorkers.length}
+                </strong>
+              </div>
+              <div className="p-3 bg-amber-50 text-amber-600 rounded-xl border border-amber-100">
+                <Truck size={20} />
+              </div>
+            </div>
+          </div>
+
+          {/* NEW: PANEL ANOMALI OPERASIONAL */}
+          {anomalyList.length > 0 && (
+            <div className="bg-white p-5 rounded-2xl border border-orange-200 shadow-xs space-y-3">
+              <div className="flex items-center justify-between border-b border-orange-100 pb-2">
+                <span className="text-xs font-bold font-mono text-orange-600 uppercase flex items-center gap-1.5">
+                  <ShieldAlert size={14} /> PERINGATAN ANOMALI OPERASIONAL ({anomalyList.length})
+                </span>
+                <span className="text-[9px] bg-orange-50 text-orange-600 border border-orange-200 px-2 py-0.5 rounded font-bold animate-pulse">LIVE</span>
+              </div>
+              <div className="space-y-2">
+                {anomalyList.map(anom => (
+                  <div key={anom.id} className={`flex items-start gap-3 p-3 rounded-xl border text-xs ${
+                    anom.level === 'Tinggi' ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'
+                  }`}>
+                    <AlertTriangle size={14} className={`shrink-0 mt-0.5 ${anom.level === 'Tinggi' ? 'text-red-500' : 'text-amber-500'}`} />
+                    <div className="flex-grow">
+                      <span className={`font-bold block text-[10px] uppercase tracking-wide ${
+                        anom.level === 'Tinggi' ? 'text-red-600' : 'text-amber-600'
+                      }`}>[{anom.type}] {anom.level}</span>
+                      <p className="text-slate-700 font-medium mt-0.5">{anom.msg}</p>
+                    </div>
+                    <span className="text-[10px] text-slate-400 font-mono shrink-0">{anom.time}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* NEW: METRIK EFISIENSI ARMADA */}
+          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs space-y-4">
+            <span className="text-xs font-bold font-mono text-slate-500 uppercase block border-b border-gray-100 pb-2 flex items-center gap-1.5">
+              <BarChart2 size={14} className="text-primary" /> RINGKASAN EFISIENSI ARMADA & TENAGA KERJA HARI INI
+            </span>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+              <div className="p-3 bg-slate-50 rounded-xl border border-gray-100 space-y-1">
+                <span className="text-[10px] font-mono text-slate-400 block">RATA-RATA WAKTU SELESAI TUGAS</span>
+                <strong className="text-slate-900 text-base font-extrabold">1j 15m</strong>
+                <span className="text-[10px] text-primary block">▼ 12% lebih cepat dari kemarin</span>
+              </div>
+              <div className="p-3 bg-slate-50 rounded-xl border border-gray-100 space-y-1">
+                <span className="text-[10px] font-mono text-slate-400 block">TUGAS SELESAI HARI INI</span>
+                <strong className="text-slate-900 text-base font-extrabold">{tasks.filter(t => t.status === 'Selesai').length} / {tasks.length}</strong>
+                <span className="text-[10px] text-primary block">{tasks.length > 0 ? Math.round((tasks.filter(t => t.status === 'Selesai').length / tasks.length) * 100) : 0}% completion rate</span>
+              </div>
+              <div className="p-3 bg-slate-50 rounded-xl border border-gray-100 space-y-1">
+                <span className="text-[10px] font-mono text-slate-400 block">RITASE KENDARAAN HARI INI</span>
+                <strong className="text-slate-900 text-base font-extrabold">{vehicleLogs.length} Trip</strong>
+                <span className="text-[10px] text-amber-600 block">{vehicleLogs.filter(v => v.status === 'Terlambat').length} armada terlambat</span>
+              </div>
+              <div className="p-3 bg-slate-50 rounded-xl border border-gray-100 space-y-1">
+                <span className="text-[10px] font-mono text-slate-400 block">TPS BERHASIL DINORMALISASI</span>
+                <strong className="text-slate-900 text-base font-extrabold">{tasks.filter(t => t.status === 'Selesai').length} Lokasi</strong>
+                <span className="text-[10px] text-primary block">Volume kembali ke &lt;20%</span>
               </div>
             </div>
           </div>
@@ -282,7 +499,7 @@ export default function SupervisorRoleDashboard({
                 Aksi Cepat Koordinator
               </span>
               <p className="text-slate-500 leading-relaxed text-[11px]">
-                Sistem WastEye mendeteksi tingkat volume sampah di wilayah Bandung Tengah secara berkelanjutan. Gunakan opsi di bawah untuk mempercepat pelaporan dinas.
+                Sistem Most mendeteksi tingkat volume sampah di wilayah Bandung Tengah secara berkelanjutan. Gunakan opsi di bawah untuk mempercepat pelaporan dinas.
               </p>
               
               <div className="space-y-2 pt-2">
@@ -402,15 +619,23 @@ export default function SupervisorRoleDashboard({
                           Streaming Active ({t.cctvFps} FPS)
                         </span>
                       </td>
-                      <td className="p-3.5 text-right">
+                      <td className="p-3.5 text-right space-x-1.5 whitespace-nowrap">
+                        <button
+                          onClick={() => openQuickDispatch(t)}
+                          className="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-xs inline-flex items-center gap-1 transition-all cursor-pointer hover:scale-105"
+                          title="Penugasan 2-Klik Langsung"
+                        >
+                          <Zap size={12} className="fill-current" />
+                          Quick Dispatch
+                        </button>
                         <button
                           onClick={() => {
                             setDispatchTpsId(t.id);
                             setActiveTab('dispatch');
                           }}
-                          className="bg-primary/5 hover:bg-primary text-primary hover:text-white px-2.5 py-1 rounded text-[10px] font-bold border border-primary/20 hover:border-primary transition-all cursor-pointer"
+                          className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl text-xs font-bold border border-gray-300 transition-all cursor-pointer"
                         >
-                          Kirim Armada
+                          Form Lengkap
                         </button>
                       </td>
                     </tr>
@@ -594,6 +819,96 @@ export default function SupervisorRoleDashboard({
         </div>
       )}
 
+      {/* TAB CONTENT NEW: MONITORING KENDARAAN MASUK/KELUAR */}
+      {activeTab === 'kendaraan' && (
+        <div className="space-y-4 animate-fade-in">
+          <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-gray-100 pb-3">
+              <span className="text-xs font-bold font-mono text-slate-500 uppercase flex items-center gap-1.5">
+                <Truck size={13} className="text-primary" /> LOG MONITORING KENDARAAN PENGANGKUT TPS (REAL-TIME)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => handleAddVehicleLog('Masuk')}
+                  className="flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer shadow-xs"
+                >
+                  <LogIn size={12} /> Catat Masuk
+                </button>
+                <button
+                  onClick={() => handleAddVehicleLog('Keluar')}
+                  className="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-lg cursor-pointer"
+                >
+                  <LogOut size={12} /> Catat Keluar
+                </button>
+              </div>
+            </div>
+
+            {/* Summary pills */}
+            <div className="flex flex-wrap gap-2 text-[10px] font-bold">
+              <span className="bg-green-50 text-primary border border-green-200 px-2.5 py-1 rounded-lg">
+                {vehicleLogs.filter(v => v.type === 'Masuk').length} Kendaraan Masuk
+              </span>
+              <span className="bg-slate-100 text-slate-600 border border-gray-200 px-2.5 py-1 rounded-lg">
+                {vehicleLogs.filter(v => v.type === 'Keluar').length} Kendaraan Keluar
+              </span>
+              <span className="bg-amber-50 text-amber-600 border border-amber-200 px-2.5 py-1 rounded-lg">
+                {vehicleLogs.filter(v => v.status === 'Terlambat').length} Terlambat
+              </span>
+              <span className="bg-blue-50 text-secondary border border-blue-200 px-2.5 py-1 rounded-lg">
+                {vehicleLogs.filter(v => v.status === 'Dalam Proses').length} Sedang Bertugas
+              </span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs text-slate-600">
+                <thead>
+                  <tr className="bg-slate-50 text-slate-500 border-b border-gray-200 font-bold">
+                    <th className="p-3.5">Plat Kendaraan</th>
+                    <th className="p-3.5">Pengemudi</th>
+                    <th className="p-3.5">Jenis Kendaraan</th>
+                    <th className="p-3.5">TPS Tujuan</th>
+                    <th className="p-3.5">Aksi</th>
+                    <th className="p-3.5">Waktu</th>
+                    <th className="p-3.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {vehicleLogs.map(log => (
+                    <tr key={log.id} className={`hover:bg-slate-50/50 ${
+                      log.status === 'Terlambat' ? 'bg-red-50/30' : ''
+                    }`}>
+                      <td className="p-3.5 font-bold font-mono text-slate-900">{log.plate}</td>
+                      <td className="p-3.5 font-semibold text-slate-700">{log.driver}</td>
+                      <td className="p-3.5 text-slate-600">{log.vehicle}</td>
+                      <td className="p-3.5 font-semibold text-slate-700">{log.tps}</td>
+                      <td className="p-3.5">
+                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-bold text-[10px] ${
+                          log.type === 'Masuk' ? 'bg-green-50 text-primary border border-green-200' : 'bg-slate-100 text-slate-600 border border-gray-200'
+                        }`}>
+                          {log.type === 'Masuk' ? <LogIn size={10} /> : <LogOut size={10} />}
+                          {log.type}
+                        </span>
+                      </td>
+                      <td className="p-3.5 font-mono text-slate-500">{log.time} WIB</td>
+                      <td className="p-3.5">
+                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                          log.status === 'Selesai' ? 'bg-green-50 text-primary border border-green-100' :
+                          log.status === 'Terlambat' ? 'bg-red-50 text-red-600 border border-red-200' :
+                          log.status === 'Dalam Proses' ? 'bg-blue-50 text-secondary border border-blue-100' :
+                          'bg-slate-100 text-slate-500'
+                        }`}>
+                          {log.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* TAB CONTENT 5: OPERATIONAL HISTORIC REPORT */}
       {activeTab === 'history' && (
         <div className="space-y-4 animate-fade-in">
@@ -654,6 +969,154 @@ export default function SupervisorRoleDashboard({
       )}
 
 
+
+      {/* FLOATING TOAST NOTIFICATION */}
+      {toast && (
+        <div className="fixed top-6 right-6 z-50 animate-bounce duration-300">
+          <div className={`px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border text-sm font-bold ${
+            toast.type === 'success' 
+              ? 'bg-emerald-600 text-white border-emerald-500' 
+              : toast.type === 'warning' 
+              ? 'bg-amber-500 text-slate-950 border-amber-400' 
+              : 'bg-slate-900 text-white border-slate-700'
+          }`}>
+            <CheckCircle2 size={18} className="shrink-0" />
+            <span>{toast.message}</span>
+          </div>
+        </div>
+      )}
+
+      {/* QUICK DISPATCH MODAL (2-CLICK DISPATCH) */}
+      {quickDispatchTps && (
+        <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
+          <div className="bg-white rounded-3xl p-6 w-full max-w-lg shadow-2xl border border-gray-200 space-y-5 text-slate-800">
+            <div className="flex justify-between items-center border-b border-gray-150 pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center text-amber-600">
+                  <Zap size={18} className="fill-current" />
+                </div>
+                <div>
+                  <h3 className="font-display font-extrabold text-slate-900 text-base">
+                    Quick Dispatch Armada (2 Klik)
+                  </h3>
+                  <p className="text-[11px] text-slate-500">Kirim instruksi evakuasi darurat tanpa berpindah tab.</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setQuickDispatchTps(null)} 
+                className="text-slate-400 hover:text-slate-900 cursor-pointer p-1.5 rounded-xl hover:bg-slate-100 transition-colors"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Selected TPS Card */}
+            <div className="p-4 bg-slate-50 rounded-2xl border border-gray-200 flex items-center justify-between">
+              <div>
+                <strong className="text-slate-900 text-sm block font-bold">{quickDispatchTps.name}</strong>
+                <span className="text-xs text-slate-500 font-medium">Kecamatan: {quickDispatchTps.district}</span>
+              </div>
+              <div className="text-right">
+                <span className={`px-3 py-1 rounded-full text-xs font-black ${
+                  quickDispatchTps.volume >= 85 ? 'bg-red-100 text-red-700 border border-red-200' :
+                  quickDispatchTps.volume >= 70 ? 'bg-amber-100 text-amber-800 border border-amber-200' :
+                  'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                }`}>
+                  Volume: {quickDispatchTps.volume}%
+                </span>
+                <span className="text-[10px] text-slate-400 block mt-1 font-mono">
+                  {quickDispatchTps.currentWeightKg?.toLocaleString('id-ID')} Kg
+                </span>
+              </div>
+            </div>
+
+            {/* Operator Selection */}
+            <div className="space-y-2">
+              <label className="text-xs font-bold text-slate-700 uppercase font-mono block">
+                Pilih Operator Armada Siaga:
+              </label>
+              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                {fieldWorkers.map(w => {
+                  const att = attendanceRecords[w.id];
+                  const isOnDuty = att?.checkedIn && !att?.checkedOut;
+                  const isSelected = quickDispatchWorkerId === w.id;
+
+                  return (
+                    <div
+                      key={w.id}
+                      onClick={() => setQuickDispatchWorkerId(w.id)}
+                      className={`p-3 rounded-2xl border cursor-pointer transition-all flex items-center justify-between ${
+                        isSelected 
+                          ? 'border-amber-500 bg-amber-50/50 ring-2 ring-amber-400/20' 
+                          : 'border-gray-200 hover:border-gray-300 bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
+                          isSelected ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700'
+                        }`}>
+                          {w.name.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div>
+                          <strong className="text-xs text-slate-900 block font-bold">{w.name}</strong>
+                          <span className="text-[10px] text-slate-500 block">{w.vehicle}</span>
+                        </div>
+                      </div>
+
+                      <div>
+                        {isOnDuty ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            Siaga On-Duty
+                          </span>
+                        ) : (
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                            Belum Absen
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Instruction input */}
+            <div className="space-y-1.5">
+              <label className="text-xs font-bold text-slate-700 uppercase font-mono block">
+                Catatan Instruksi Cepat:
+              </label>
+              <input
+                type="text"
+                value={quickDispatchNotes}
+                onChange={(e) => setQuickDispatchNotes(e.target.value)}
+                placeholder="Misal: Segera lakukan pengosongan muatan prioritas tinggi..."
+                className="w-full px-4 py-2.5 text-xs bg-slate-50 border border-gray-200 rounded-xl focus:outline-hidden focus:bg-white text-slate-800"
+              />
+            </div>
+
+            {/* Action buttons */}
+            <div className="flex gap-2.5 pt-2 border-t border-gray-150">
+              <button
+                type="button"
+                onClick={() => setQuickDispatchTps(null)}
+                className="flex-1 py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition-colors"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={handleExecuteQuickDispatch}
+                disabled={!quickDispatchWorkerId}
+                className="flex-2 py-3 px-5 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-extrabold rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-amber-500/20 transition-all"
+              >
+                <Zap size={14} className="fill-current" />
+                Kirim Tugas Sekarang (Klik 2)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );

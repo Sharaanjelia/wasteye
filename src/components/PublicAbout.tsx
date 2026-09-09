@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { 
   Award, 
   ShieldCheck, 
@@ -26,7 +26,7 @@ export default function PublicAbout({ setCurrentTab }: PublicAboutProps) {
           Mewujudkan Bandung Bebas Luberan Sampah
         </h1>
         <p className="text-sm md:text-base text-slate-500 max-w-2xl mx-auto mt-4 leading-relaxed">
-          WastEye dikembangkan secara sinergis oleh Dinas Lingkungan Hidup untuk mendigitalisasi pengelolaan sampah perkotaan melalui teknologi nirkabel demi mewujudkan kota pintar yang bersih dan berkelanjutan.
+          Most dikembangkan secara sinergis oleh Dinas Lingkungan Hidup untuk mendigitalisasi pengelolaan sampah perkotaan melalui teknologi nirkabel demi mewujudkan kota pintar yang bersih dan berkelanjutan.
         </p>
       </section>
 
@@ -55,7 +55,7 @@ export default function PublicAbout({ setCurrentTab }: PublicAboutProps) {
             Hingga tahun lalu, pengangkutan sampah dari ribuan Tempat Pembuangan Sementara (TPS) di kota masih mengandalkan jadwal statis berkala. Akibatnya, beberapa TPS di area padat sering meluber sebelum jadwal truk tiba, menimbulkan bau tak sedap dan mengganggu estetika lingkungan, sementara TPS di area sepi sering dikunjungi truk dalam keadaan masih kosong.
           </p>
           <p className="text-sm text-slate-500 leading-relaxed">
-            <strong>WastEye mengubah semuanya.</strong> Dengan memasang sensor jarak ultrasonik bertenaga baterai di setiap kontainer TPS, status kepenuhan sampah terpantau secara real-time setiap menit. Data ini memungkinkan petugas melakukan manajemen rute dinamis dan memprioritaskan TPS yang kritis.
+            <strong>Most mengubah semuanya.</strong> Dengan memasang sensor jarak ultrasonik bertenaga baterai di setiap kontainer TPS, status kepenuhan sampah terpantau secara real-time setiap menit. Data ini memungkinkan petugas melakukan manajemen rute dinamis dan memprioritaskan TPS yang kritis.
           </p>
           <div className="grid grid-cols-2 gap-4 mt-2">
             <div className="flex items-start gap-2.5">
@@ -82,7 +82,7 @@ export default function PublicAbout({ setCurrentTab }: PublicAboutProps) {
         <div className="relative">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest font-mono">Pilar Teknologi Kami</span>
-            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-1 font-display">4 Teknologi Utama WastEye</h2>
+            <h2 className="text-2xl md:text-3xl font-extrabold tracking-tight text-white mt-1 font-display">4 Teknologi Utama Most</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             <div className="bg-slate-800/40 p-6 rounded-2xl border border-slate-700/50 flex flex-col gap-4 hover:border-emerald-500/30 transition-colors">
@@ -123,7 +123,7 @@ export default function PublicAbout({ setCurrentTab }: PublicAboutProps) {
           <div className="flex flex-col gap-2">
             <h3 className="font-display font-bold text-slate-900 text-xl">Ingin Lingkungan Anda Memiliki TPS Pintar?</h3>
             <p className="text-xs text-slate-500 max-w-xl leading-relaxed">
-              Dinas Lingkungan Hidup membuka kesempatan bagi pengurus RT/RW di wilayah Kota Bandung untuk mendaftarkan TPS lokalnya agar dikonversi menjadi TPS Pintar terintegrasi sensor IoT WastEye.
+              Dinas Lingkungan Hidup membuka kesempatan bagi pengurus RT/RW di wilayah Kota Bandung untuk mendaftarkan TPS lokalnya agar dikonversi menjadi TPS Pintar terintegrasi sensor IoT Most.
             </p>
           </div>
           <button

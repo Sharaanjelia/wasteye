@@ -71,7 +71,7 @@ export default function Navbar({
               </div>
               <div className="text-left">
                 <span className="font-display font-extrabold text-xl tracking-tight text-slate-900 block leading-none">
-                  Wast<span className="text-primary">Eye</span>
+                  Most
                 </span>
                 <span className="text-[10px] font-mono text-slate-500 block mt-0.5 tracking-wider uppercase">
                   Bandung Digital Service
@@ -123,7 +123,7 @@ export default function Navbar({
                 {profileDropdownOpen && (
                   <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 animate-fade-in z-50">
                     <div className="px-3 py-2 border-b border-gray-100">
-                      <p className="text-xs font-bold text-slate-900">Petugas WastEye</p>
+                      <p className="text-xs font-bold text-slate-900">Petugas Most</p>
                       <p className="text-[10px] text-slate-400 truncate">Dinas Lingkungan Hidup</p>
                     </div>
                     <button

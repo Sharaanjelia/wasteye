@@ -12,7 +12,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (email) {
-      alert(`Terima kasih! Email ${email} berhasil terdaftar dalam Newsletter WastEye.`);
+      alert(`Terima kasih! Email ${email} berhasil terdaftar dalam Newsletter Most.`);
       setEmail('');
     }
   };
@@ -23,14 +23,14 @@ export default function Footer({ setCurrentTab }: FooterProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 md:gap-14">
           
-          {/* Section 1: Tentang WastEye */}
+          {/* Section 1: Tentang Most */}
           <div className="space-y-5">
             <div className="flex items-center gap-2.5">
               <div className="bg-white text-emerald-900 p-2 rounded-xl shadow-md">
                 <Eye size={20} />
               </div>
               <span className="font-display font-extrabold text-lg text-white tracking-tight">
-                Wast<span className="text-emerald-400">Eye</span>
+                Most
               </span>
             </div>
             <p className="text-xs text-emerald-200/80 leading-relaxed">
@@ -153,14 +153,14 @@ export default function Footer({ setCurrentTab }: FooterProps) {
       <div className="bg-[#12301A] py-8 border-t border-emerald-950 text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-emerald-200/60 font-medium">
           <div>
-            © {currentYear} <strong className="text-white">WastEye Bandung</strong>. Pemerintah Kota Bandung – Dinas Lingkungan Hidup. All Rights Reserved.
+            © {currentYear} <strong className="text-white">Most Bandung</strong>. Pemerintah Kota Bandung – Dinas Lingkungan Hidup. All Rights Reserved.
           </div>
           <div className="flex flex-wrap gap-4 items-center justify-center">
-            <button onClick={() => alert('Kebijakan Privasi WastEye DLH Kota Bandung')} className="hover:text-white transition-colors cursor-pointer">
+            <button onClick={() => alert('Kebijakan Privasi Most DLH Kota Bandung')} className="hover:text-white transition-colors cursor-pointer">
               Privacy Policy
             </button>
             <span>•</span>
-            <button onClick={() => alert('Syarat & Ketentuan WastEye DLH Kota Bandung')} className="hover:text-white transition-colors cursor-pointer">
+            <button onClick={() => alert('Syarat & Ketentuan Most DLH Kota Bandung')} className="hover:text-white transition-colors cursor-pointer">
               Terms & Conditions
             </button>
             <span>•</span>

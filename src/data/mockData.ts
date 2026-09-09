@@ -1,4 +1,4 @@
-import { TPS, NewsArticle, FAQItem, NotificationItem } from '../types';
+﻿import { TPS, NewsArticle, FAQItem, NotificationItem } from '../types';
 
 export const initialTPSList: TPS[] = [
   {
@@ -209,7 +209,7 @@ export const mockNews: NewsArticle[] = [
     title: 'Kota Bandung Optimalkan Monitoring Real-Time Sampah Berbasis IoT',
     category: 'Program DLH',
     summary: 'Dinas Lingkungan Hidup (DLH) Kota Bandung resmi memperluas pemasangan sensor volume dan CCTV di berbagai TPS guna mengatasi keterlambatan pengangkutan sampah.',
-    content: 'Pemerintah Kota Bandung melalui Dinas Lingkungan Hidup (DLH) gencar mengimplementasikan smart waste management system berbasis Internet of Things (IoT). Melalui program WastEye, petugas DLH dapat memantau volume penumpukan sampah di tiap Tempat Penampungan Sementara (TPS) secara langsung melalui komputer maupun smartphone. Teknologi sensor ultrasonik dipasang di bak penampungan utama, sedangkan kamera pemantau CCTV menyajikan visual terkini untuk menganalisis kepadatan armada pengangkutan.',
+    content: 'Pemerintah Kota Bandung melalui Dinas Lingkungan Hidup (DLH) gencar mengimplementasikan smart waste management system berbasis Internet of Things (IoT). Melalui program Most, petugas DLH dapat memantau volume penumpukan sampah di tiap Tempat Penampungan Sementara (TPS) secara langsung melalui komputer maupun smartphone. Teknologi sensor ultrasonik dipasang di bak penampungan utama, sedangkan kamera pemantau CCTV menyajikan visual terkini untuk menganalisis kepadatan armada pengangkutan.',
     date: '20 Juli 2026',
     readTime: '4 min read',
     image: 'https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&q=80&w=400'
@@ -239,14 +239,14 @@ export const mockNews: NewsArticle[] = [
 export const mockFAQs: FAQItem[] = [
   {
     id: 'faq-1',
-    question: 'Apa itu WastEye?',
-    answer: 'WastEye adalah sistem monitoring Tempat Penampungan Sementara (TPS) berbasis web yang membantu Dinas Lingkungan Hidup (DLH) Kota Bandung serta masyarakat umum untuk memantau status kepenuhan volume sampah dan kondisi visual TPS melalui CCTV secara real-time.',
+    question: 'Apa itu Most?',
+    answer: 'Most adalah sistem monitoring Tempat Penampungan Sementara (TPS) berbasis web yang membantu Dinas Lingkungan Hidup (DLH) Kota Bandung serta masyarakat umum untuk memantau status kepenuhan volume sampah dan kondisi visual TPS melalui CCTV secara real-time.',
     category: 'Umum'
   },
   {
     id: 'faq-2',
     question: 'Bagaimana cara sistem mengetahui volume sampah di TPS?',
-    answer: 'Setiap TPS dipasangi perangkat IoT berupa sensor ultrasonik yang diletakkan di bagian atas wadah sampah. Sensor ini mengukur jarak sisa ruang kosong dan mengonversinya menjadi persentase volume terisi. Data tersebut dikirim secara nirkabel setiap menit ke server WastEye.',
+    answer: 'Setiap TPS dipasangi perangkat IoT berupa sensor ultrasonik yang diletakkan di bagian atas wadah sampah. Sensor ini mengukur jarak sisa ruang kosong dan mengonversinya menjadi persentase volume terisi. Data tersebut dikirim secara nirkabel setiap menit ke server Most.',
     category: 'Teknis'
   },
   {

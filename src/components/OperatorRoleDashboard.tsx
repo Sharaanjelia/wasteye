@@ -2,7 +2,8 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Activity, ClipboardList, UserCheck, Layers, AlertTriangle, 
   Clock, MapPin, Camera, CheckCircle2, Shield, Info, ArrowRight, 
-  Check, Play, Truck, Smile, Sliders, CheckCircle, Upload, HelpCircle, FileText, X
+  Check, Play, Truck, Smile, Sliders, CheckCircle, Upload, HelpCircle, FileText, X,
+  CreditCard, Wifi, ScanLine, Sun, Moon
 } from 'lucide-react';
 import { TPS, NotificationItem } from '../types';
 import SystemArchitectureDocumentation from './SystemArchitectureDocumentation';
@@ -62,12 +63,27 @@ export default function OperatorRoleDashboard({
 
   // Local state
   const [selectedTaskDetail, setSelectedTaskDetail] = useState<any | null>(null);
+  const [outdoorMode, setOutdoorMode] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'warning' } | null>(null);
+
+  const showToast = (message: string, type: 'success' | 'info' | 'warning' = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => {
+      setToast(null);
+    }, 3500);
+  };
   
   // Attendance camera simulation
   const [isCameraActive, setIsCameraActive] = useState(false);
   const [selfieTaken, setSelfieTaken] = useState<string | null>(null);
   const [gpsSimulated, setGpsSimulated] = useState<{lat: number; lng: number} | null>(null);
   const [isSubmittingAttendance, setIsSubmittingAttendance] = useState(false);
+  const [attendanceMethod, setAttendanceMethod] = useState<'camera' | 'rfid'>('camera');
+
+  // RFID simulation
+  const [isRfidScanning, setIsRfidScanning] = useState(false);
+  const [rfidScanned, setRfidScanned] = useState(false);
+  const rfidCode = 'RFID-DLH-WRK001';
 
   // Completion Form State
   const [isReportOpen, setIsReportOpen] = useState(false);
@@ -99,6 +115,7 @@ export default function OperatorRoleDashboard({
   const takeSelfieSnapshot = () => {
     // smiling sanitation worker profile photo link
     setSelfieTaken('https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&q=80&w=200');
+    showToast('Foto selfie berhasil diambil!', 'info');
   };
 
   const handleSubmitCheckIn = () => {
@@ -111,24 +128,39 @@ export default function OperatorRoleDashboard({
           checkInTime: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
           checkInGps: `${gpsSimulated?.lat.toFixed(5)}, ${gpsSimulated?.lng.toFixed(5)}`,
           checkInPhoto: selfieTaken || 'https://images.unsplash.com/photo-1540569014015-19a7be504e3a?auto=format&fit=crop&q=80&w=200',
-          checkedOut: false
+          checkedOut: false,
+          method: attendanceMethod === 'rfid' ? 'RFID' : 'Kamera'
         }
       }));
 
       pushAuditLog(
         'Check-In Presensi Operator',
         'Auth',
-        `Operator ${currentWorker.name} melakukan check-in via GPS: ${gpsSimulated?.lat.toFixed(4)}, ${gpsSimulated?.lng.toFixed(4)}`
+        `Operator ${currentWorker.name} melakukan check-in via ${attendanceMethod === 'rfid' ? `RFID (${rfidCode})` : `GPS: ${gpsSimulated?.lat.toFixed(4)}, ${gpsSimulated?.lng.toFixed(4)}`}`
       );
 
       setIsSubmittingAttendance(false);
       setIsCameraActive(false);
-      alert('Presensi Berhasil! Status Anda sekarang aktif On-Duty dan siap menerima disposisi tugas.');
+      setRfidScanned(false);
+      showToast(`Presensi Berhasil via ${attendanceMethod === 'rfid' ? 'RFID' : 'Kamera'}! Status Anda On-Duty.`, 'success');
     }, 1200);
   };
 
+  const handleRfidScan = () => {
+    setIsRfidScanning(true);
+    setGpsSimulated({
+      lat: -6.9147 + (Math.random() - 0.5) * 0.005,
+      lng: 107.6098 + (Math.random() - 0.5) * 0.005
+    });
+    setTimeout(() => {
+      setIsRfidScanning(false);
+      setRfidScanned(true);
+      showToast('Kartu RFID terdeteksi!', 'info');
+    }, 1800);
+  };
+
   const handleCheckOut = () => {
-    if (confirm('Apakah Anda yakin ingin melakukan Check-Out untuk mengakhiri shift dinas harian?')) {
+    if (window.confirm('Apakah Anda yakin ingin melakukan Check-Out untuk mengakhiri shift dinas harian?')) {
       setAttendanceRecords(prev => ({
         ...prev,
         [currentWorkerId]: {
@@ -140,7 +172,7 @@ export default function OperatorRoleDashboard({
       }));
 
       pushAuditLog('Check-Out Presensi Operator', 'Auth', `Operator ${currentWorker.name} keluar shift.`);
-      alert('Selesai Tugas! Terima kasih atas dedikasi Anda menjaga kebersihan Kota Bandung.');
+      showToast('Selesai Shift Kerja! Terima kasih atas dedikasi Anda.', 'info');
     }
   };
 
@@ -164,7 +196,7 @@ export default function OperatorRoleDashboard({
       `Tugas ID ${taskId} bergeser status ke: ${nextStatus} oleh ${currentWorker.name}`
     );
 
-    alert(`Progres Diperbarui: Status tugas diubah menjadi "${nextStatus}".`);
+    showToast(`Status tugas diubah menjadi "${nextStatus}".`, 'success');
   };
 
   const openCompletionReport = (task: any) => {
@@ -230,34 +262,89 @@ export default function OperatorRoleDashboard({
 
       setSubmittingReport(false);
       setIsReportOpen(false);
-      alert('Laporan Penyelesaian Berhasil Dikirim! Volume sensor di TPS akan segera terupdate otomatis.');
+      showToast('Laporan Penyelesaian Berhasil Dikirim! Volume sensor di TPS telah di-reset.', 'success');
     }, 1200);
   };
 
   const attendance = attendanceRecords[currentWorkerId] || { checkedIn: false, checkedOut: false };
 
+  // Dynamic style classes based on outdoor mode
+  const containerTheme = outdoorMode 
+    ? 'space-y-6 text-slate-950 font-sans bg-amber-50/20 p-2 sm:p-4 rounded-3xl' 
+    : 'space-y-6 text-slate-800 font-sans';
+  
+  const cardTheme = outdoorMode
+    ? 'bg-white p-6 rounded-3xl border-2 border-slate-700 shadow-md ring-1 ring-slate-900/10'
+    : 'bg-white p-6 rounded-3xl border border-gray-200 shadow-sm';
+
   return (
-    <div className="space-y-6 text-slate-800">
+    <div className={containerTheme}>
       
+      {/* FLOATING TOAST NOTIFICATION */}
+      {toast && (
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 animate-bounce duration-300">
+          <div className={`px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 border text-sm font-bold ${
+            toast.type === 'success' 
+              ? 'bg-emerald-600 text-white border-emerald-500' 
+              : toast.type === 'warning' 
+              ? 'bg-amber-500 text-slate-950 border-amber-400' 
+              : 'bg-slate-900 text-white border-slate-700'
+          }`}>
+            <CheckCircle2 size={18} className="shrink-0" />
+            <span>{toast.message}</span>
+          </div>
+        </div>
+      )}
+
       {/* HEADER PORTAL */}
-      <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className={`${cardTheme} flex flex-col md:flex-row justify-between items-start md:items-center gap-4`}>
         <div className="space-y-1">
-          <span className="text-primary font-bold font-mono text-[10px] uppercase tracking-wider bg-green-50 border border-green-100 px-2.5 py-1 rounded-md">
-            ROLE: PETUGAS LAPANGAN / OPERATOR
-          </span>
-          <h2 className="text-xl md:text-2xl font-display font-extrabold text-slate-900 tracking-tight mt-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`font-bold font-mono text-xs uppercase tracking-wider px-3 py-1 rounded-md border ${
+              outdoorMode 
+                ? 'bg-slate-900 text-white border-slate-950 font-extrabold' 
+                : 'text-primary bg-green-50 border-green-100'
+            }`}>
+              ROLE: PETUGAS LAPANGAN / OPERATOR
+            </span>
+            {outdoorMode && (
+              <span className="bg-amber-400 text-slate-950 text-xs px-2.5 py-0.5 rounded font-black border border-amber-500 animate-pulse">
+                ☀️ OUTDOOR HIGH-CONTRAST AKTIF
+              </span>
+            )}
+          </div>
+          <h2 className="text-xl md:text-2xl font-display font-extrabold text-slate-900 tracking-tight mt-2">
             Portal Tugas & Presensi Biometrik
           </h2>
-          <p className="text-xs text-slate-500">
-            Dapatkan disposisi penugasan pengangkutan langsung dari Satelit IoT, lakukan check-in GPS mandiri, serta laporkan bukti foto pembersihan.
+          <p className={`text-xs ${outdoorMode ? 'text-slate-800 font-semibold' : 'text-slate-500'}`}>
+            Dapatkan disposisi tugas langsung dari Satelit IoT, lakukan check-in GPS mandiri, serta laporkan bukti foto pembersihan.
           </p>
         </div>
 
-        <div className="bg-slate-50 p-4 rounded-2xl border border-gray-200 text-xs flex items-center gap-3">
-          <Truck size={18} className="text-primary shrink-0" />
-          <div>
-            <strong className="text-slate-950 block">{currentWorker.vehicle}</strong>
-            <span className="text-[10px] text-slate-500 block">Unit Compactor Dinas</span>
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          {/* Outdoor Mode Toggle Button */}
+          <button
+            onClick={() => {
+              setOutdoorMode(!outdoorMode);
+              showToast(!outdoorMode ? 'Mode Lapangan (Kontras Tinggi) Aktif!' : 'Mode Normal Aktif.', 'info');
+            }}
+            className={`min-h-[48px] px-4 py-2.5 rounded-2xl font-bold text-xs flex items-center gap-2 cursor-pointer transition-all border ${
+              outdoorMode 
+                ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-500 shadow-md font-extrabold' 
+                : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-gray-300'
+            }`}
+            title="Klik untuk mengaktifkan kontras tinggi di bawah sinar matahari"
+          >
+            {outdoorMode ? <Sun size={18} className="text-slate-950 animate-spin" /> : <Sun size={18} className="text-amber-500" />}
+            <span>{outdoorMode ? 'Mode Terik Aktif' : 'Mode Lapangan (Outdoor)'}</span>
+          </button>
+
+          <div className="bg-slate-50 p-3.5 rounded-2xl border border-gray-200 text-xs flex items-center gap-3">
+            <Truck size={20} className="text-primary shrink-0" />
+            <div>
+              <strong className="text-slate-950 block text-xs">{currentWorker.vehicle}</strong>
+              <span className={`text-[11px] block ${outdoorMode ? 'text-slate-700 font-bold' : 'text-slate-500'}`}>Unit Compactor Dinas</span>
+            </div>
           </div>
         </div>
       </div>
@@ -269,25 +356,29 @@ export default function OperatorRoleDashboard({
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Operator status card */}
-            <div className="bg-white p-5 rounded-3xl border border-gray-200 shadow-sm text-center flex flex-col justify-between items-center space-y-4">
-              <span className="text-xs font-bold text-slate-500 font-mono uppercase tracking-wider block border-b border-gray-100 pb-2 w-full">
+            <div className={`${cardTheme} text-center flex flex-col justify-between items-center space-y-4`}>
+              <span className={`text-xs font-bold font-mono uppercase tracking-wider block border-b pb-2 w-full ${
+                outdoorMode ? 'text-slate-900 border-slate-300 font-extrabold' : 'text-slate-500 border-gray-100'
+              }`}>
                 STATUS DINAS HARI INI
               </span>
               <div className="relative">
-                <div className={`w-16 h-16 rounded-full flex items-center justify-center border-4 ${
-                  attendance.checkedIn ? 'border-primary bg-green-50 text-primary' : 'border-red-400 bg-red-50 text-red-500'
+                <div className={`w-20 h-20 rounded-full flex items-center justify-center border-4 ${
+                  attendance.checkedIn 
+                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700' 
+                    : 'border-rose-500 bg-rose-50 text-rose-600'
                 }`}>
-                  <Smile size={32} />
+                  <Smile size={38} />
                 </div>
-                <span className={`absolute bottom-0 right-0 w-4 h-4 rounded-full ring-2 ring-white ${
-                  attendance.checkedIn ? 'bg-primary' : 'bg-red-500'
+                <span className={`absolute bottom-0 right-0 w-5 h-5 rounded-full ring-2 ring-white ${
+                  attendance.checkedIn ? 'bg-emerald-600' : 'bg-rose-600'
                 }`} />
               </div>
               <div>
-                <strong className="text-sm font-bold text-slate-900 block">{currentWorker.name}</strong>
-                <span className="text-[10px] text-slate-500 block">{currentWorker.role}</span>
+                <strong className="text-base font-extrabold text-slate-950 block">{currentWorker.name}</strong>
+                <span className={`text-xs block mt-0.5 ${outdoorMode ? 'text-slate-800 font-bold' : 'text-slate-500'}`}>{currentWorker.role}</span>
               </div>
-              <p className="text-[11px] text-slate-500 leading-normal max-w-xs">
+              <p className={`text-xs leading-relaxed max-w-xs ${outdoorMode ? 'text-slate-900 font-semibold' : 'text-slate-600'}`}>
                 {attendance.checkedIn 
                   ? `Status Anda On-Duty sejak jam ${attendance.checkInTime} WIB. Silakan periksa daftar penugasan aktif.` 
                   : 'Status Anda Off-Duty. Lakukan presensi foto biometric dan koordinat satelit GPS untuk menerima tugas.'}
@@ -295,14 +386,15 @@ export default function OperatorRoleDashboard({
               {!attendance.checkedIn ? (
                 <button
                   onClick={() => setActiveTab('attendance')}
-                  className="bg-primary hover:bg-primary-hover text-white text-xs font-bold py-2 px-4 rounded-xl shadow-md transition-colors cursor-pointer"
+                  className="w-full min-h-[48px] bg-primary hover:bg-primary-hover text-white text-sm font-extrabold py-3 px-5 rounded-2xl shadow-md transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
+                  <Camera size={18} />
                   Mulai Presensi GPS Sekarang
                 </button>
               ) : (
                 <button
                   onClick={handleCheckOut}
-                  className="bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold py-2 px-4 rounded-xl border border-red-200 transition-colors cursor-pointer"
+                  className="w-full min-h-[48px] bg-red-50 hover:bg-red-100 text-red-700 text-sm font-bold py-3 px-5 rounded-2xl border-2 border-red-300 transition-colors cursor-pointer"
                 >
                   Akhiri Shift Kerja (Check-Out)
                 </button>
@@ -310,7 +402,7 @@ export default function OperatorRoleDashboard({
             </div>
 
             {/* Active task overview */}
-            <div className="md:col-span-2 bg-white p-5 rounded-3xl border border-gray-200 shadow-sm space-y-4">
+            <div className={`md:col-span-2 ${cardTheme} space-y-4`}>
               <span className="text-xs font-bold text-slate-500 font-mono uppercase tracking-wider block border-b border-gray-100 pb-2">
                 RINGKASAN OPERASIONAL DITUGASKAN ({myTasks.filter(t => t.status !== 'Selesai').length} Aktif)
               </span>
@@ -373,65 +465,153 @@ export default function OperatorRoleDashboard({
                 <div className="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-slate-600 flex gap-2.5">
                   <Info className="text-secondary shrink-0 mt-0.5" size={16} />
                   <p className="leading-normal text-[11px]">
-                    SOP DLH Bandung mewajibkan petugas lapangan melakukan absen selfie biometrik tepat di depan truk atau TPS untuk mencegah kecurangan log kerja.
+                    SOP DLH Bandung mewajibkan petugas lapangan melakukan absen biometrik tepat di depan truk atau TPS. Pilih metode: <strong>Kamera Selfie</strong> atau <strong>Kartu RFID</strong>.
                   </p>
                 </div>
 
-                {isCameraActive ? (
-                  <div className="space-y-4">
-                    <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center border border-gray-300">
-                      {selfieTaken ? (
-                        <img src={selfieTaken} alt="Selfie" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                      ) : (
-                        <div className="text-center text-slate-400 space-y-1">
-                          <Camera className="mx-auto animate-pulse" size={28} />
-                          <p className="text-[10px]">KAMERA HARDWARE AKTIF</p>
-                        </div>
-                      )}
+                {/* METHOD TOGGLE */}
+                <div className="flex gap-2 bg-slate-100 p-1 rounded-xl">
+                  <button
+                    onClick={() => { setAttendanceMethod('camera'); setRfidScanned(false); setIsCameraActive(false); }}
+                    className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg font-bold text-xs transition-all ${
+                      attendanceMethod === 'camera' ? 'bg-white text-primary shadow-sm border border-gray-200' : 'text-slate-500 hover:text-slate-700'
+                    }`}
+                  >
+                    <Camera size={13} /> Kamera Selfie
+                  </button>
+                  <button
+                    onClick={() => { setAttendanceMethod('rfid'); setIsCameraActive(false); setSelfieTaken(null); }}
+                    className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg font-bold text-xs transition-all ${
+                      attendanceMethod === 'rfid' ? 'bg-white text-secondary shadow-sm border border-gray-200' : 'text-slate-500 hover:text-slate-700'
+                    }`}
+                  >
+                    <CreditCard size={13} /> Kartu RFID
+                  </button>
+                </div>
 
-                      {gpsSimulated && (
-                        <div className="absolute bottom-2 left-2 bg-black/60 px-2 py-0.5 rounded text-[9px] text-emerald-400 font-mono">
-                          GPS: {gpsSimulated.lat.toFixed(5)}, {gpsSimulated.lng.toFixed(5)}
-                        </div>
-                      )}
-                    </div>
+                {/* CAMERA METHOD */}
+                {attendanceMethod === 'camera' && (
+                  isCameraActive ? (
+                    <div className="space-y-4">
+                      <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-950 flex items-center justify-center border border-gray-300">
+                        {selfieTaken ? (
+                          <img src={selfieTaken} alt="Selfie" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                        ) : (
+                          <div className="text-center text-slate-400 space-y-1">
+                            <Camera className="mx-auto animate-pulse" size={28} />
+                            <p className="text-[10px]">KAMERA HARDWARE AKTIF</p>
+                          </div>
+                        )}
 
-                    <div className="flex gap-2 justify-center">
-                      {!selfieTaken ? (
-                        <button
-                          onClick={takeSelfieSnapshot}
-                          className="bg-primary hover:bg-primary-hover text-white font-bold py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-md"
-                        >
-                          <Camera size={13} />
-                          Ambil Foto Selfie
-                        </button>
-                      ) : (
-                        <>
+                        {gpsSimulated && (
+                          <div className="absolute bottom-2 left-2 bg-black/60 px-2 py-0.5 rounded text-[9px] text-emerald-400 font-mono">
+                            GPS: {gpsSimulated.lat.toFixed(5)}, {gpsSimulated.lng.toFixed(5)}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap gap-2.5 justify-center">
+                        {!selfieTaken ? (
                           <button
-                            onClick={() => setSelfieTaken(null)}
-                            className="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 px-4 rounded-xl cursor-pointer"
+                            onClick={takeSelfieSnapshot}
+                            className="min-h-[48px] bg-primary hover:bg-primary-hover text-white font-extrabold py-3 px-6 rounded-2xl flex items-center gap-2 cursor-pointer shadow-md text-sm transition-all"
                           >
-                            Ulangi Foto
+                            <Camera size={16} />
+                            Ambil Foto Selfie
+                          </button>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => setSelfieTaken(null)}
+                              className="min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 px-5 rounded-2xl cursor-pointer text-sm transition-all border border-slate-200"
+                            >
+                              Ulangi Foto
+                            </button>
+                            <button
+                              onClick={handleSubmitCheckIn}
+                              disabled={isSubmittingAttendance}
+                              className="min-h-[48px] bg-primary hover:bg-primary-hover text-white font-extrabold py-3 px-6 rounded-2xl flex items-center gap-2 cursor-pointer disabled:opacity-50 text-sm shadow-md transition-all"
+                            >
+                              {isSubmittingAttendance ? 'Mengirim...' : 'Kirim Presensi Masuk'}
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={startAttendanceCam}
+                      className="w-full min-h-[50px] bg-primary hover:bg-primary-hover text-white font-extrabold py-3.5 px-6 rounded-2xl cursor-pointer shadow-md shadow-primary/10 transition-colors flex items-center justify-center gap-2 text-sm"
+                    >
+                      <Camera size={18} />
+                      Mulai Kamera & Pencarian Sinyal GPS Satelit
+                    </button>
+                  )
+                )}
+
+                {/* RFID METHOD */}
+                {attendanceMethod === 'rfid' && (
+                  <div className="space-y-4">
+                    {rfidScanned ? (
+                      <div className="space-y-4">
+                        <div className="bg-green-50 border border-green-200 rounded-2xl p-4 flex items-start gap-3">
+                          <ScanLine className="text-primary shrink-0 mt-0.5" size={20} />
+                          <div>
+                            <strong className="text-slate-900 block">Kartu RFID Terdeteksi!</strong>
+                            <span className="text-[10px] font-mono text-primary block mt-0.5">{rfidCode}</span>
+                            {gpsSimulated && (
+                              <span className="text-[10px] font-mono text-slate-500 block mt-0.5">
+                                GPS Terkunci: {gpsSimulated.lat.toFixed(5)}, {gpsSimulated.lng.toFixed(5)}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => setRfidScanned(false)}
+                            className="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl cursor-pointer"
+                          >
+                            Ulangi Scan
                           </button>
                           <button
                             onClick={handleSubmitCheckIn}
                             disabled={isSubmittingAttendance}
-                            className="bg-primary hover:bg-primary-hover text-white font-bold py-2 px-5 rounded-xl flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            className="flex-1 bg-primary hover:bg-primary-hover text-white font-bold py-2 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                           >
-                            {isSubmittingAttendance ? 'Mengirim...' : 'Kirim Presensi Masuk'}
+                            {isSubmittingAttendance ? 'Memproses...' : 'Konfirmasi Check-In'}
                           </button>
-                        </>
-                      )}
-                    </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className={`border-2 border-dashed rounded-2xl p-8 text-center transition-all ${
+                          isRfidScanning ? 'border-secondary bg-blue-50 animate-pulse' : 'border-gray-300 bg-slate-50'
+                        }`}>
+                          {isRfidScanning ? (
+                            <>
+                              <Wifi className="mx-auto text-secondary animate-ping mb-2" size={32} />
+                              <p className="text-xs font-bold text-secondary">Mendeteksi Kartu RFID...</p>
+                              <p className="text-[10px] text-slate-400 mt-1">Tempelkan kartu RFID ke reader</p>
+                            </>
+                          ) : (
+                            <>
+                              <CreditCard className="mx-auto text-slate-400 mb-2" size={32} />
+                              <p className="text-xs font-bold text-slate-600">Tap Kartu RFID Anda</p>
+                              <p className="text-[10px] text-slate-400 mt-1">Tempelkan kartu ke perangkat reader DLH</p>
+                            </>
+                          )}
+                        </div>
+                        <button
+                          onClick={handleRfidScan}
+                          disabled={isRfidScanning}
+                          className="w-full bg-secondary hover:bg-secondary-hover text-white font-bold py-3 rounded-xl cursor-pointer shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
+                        >
+                          <ScanLine size={15} />
+                          {isRfidScanning ? 'Memindai...' : 'Simulasi Scan Kartu RFID'}
+                        </button>
+                      </div>
+                    )}
                   </div>
-                ) : (
-                  <button
-                    onClick={startAttendanceCam}
-                    className="w-full bg-primary hover:bg-primary-hover text-white font-bold py-3 rounded-xl cursor-pointer shadow-md shadow-primary/10 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <Camera size={15} />
-                    Mulai Kamera & Pencarian Sinyal GPS Satelit
-                  </button>
                 )}
               </div>
             )}
@@ -532,13 +712,13 @@ export default function OperatorRoleDashboard({
                           </p>
                         </div>
                       ) : (
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-3">
                           {selectedTaskDetail.status === 'Menunggu' && (
                             <button
                               onClick={() => handleTaskStatusTransition(selectedTaskDetail.id, 'Diterima')}
-                              className="bg-primary hover:bg-primary-hover text-white py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-md text-xs font-bold"
+                              className="w-full sm:w-auto min-h-[48px] bg-primary hover:bg-primary-hover text-white py-3 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer shadow-md text-sm font-bold transition-all"
                             >
-                              <Check size={13} />
+                              <Check size={16} />
                               Konfirmasi & Terima Tugas
                             </button>
                           )}
@@ -546,9 +726,9 @@ export default function OperatorRoleDashboard({
                           {selectedTaskDetail.status === 'Diterima' && (
                             <button
                               onClick={() => handleTaskStatusTransition(selectedTaskDetail.id, 'Dalam Perjalanan')}
-                              className="bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-md text-xs font-bold"
+                              className="w-full sm:w-auto min-h-[48px] bg-indigo-600 hover:bg-indigo-700 text-white py-3 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer shadow-md text-sm font-bold transition-all"
                             >
-                              <Truck size={13} />
+                              <Truck size={16} />
                               Mulai Jalan Ke Lokasi TPS
                             </button>
                           )}
@@ -556,9 +736,9 @@ export default function OperatorRoleDashboard({
                           {selectedTaskDetail.status === 'Dalam Perjalanan' && (
                             <button
                               onClick={() => handleTaskStatusTransition(selectedTaskDetail.id, 'Sedang Dikerjakan')}
-                              className="bg-secondary hover:bg-secondary-hover text-white py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-md text-xs font-bold"
+                              className="w-full sm:w-auto min-h-[48px] bg-secondary hover:bg-secondary-hover text-white py-3 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer shadow-md text-sm font-bold transition-all"
                             >
-                              <Play size={13} />
+                              <Play size={16} />
                               Tiba di Lokasi & Mulai Keruk
                             </button>
                           )}
@@ -566,9 +746,9 @@ export default function OperatorRoleDashboard({
                           {selectedTaskDetail.status === 'Sedang Dikerjakan' && (
                             <button
                               onClick={() => openCompletionReport(selectedTaskDetail)}
-                              className="bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-md text-xs font-bold"
+                              className="w-full sm:w-auto min-h-[48px] bg-emerald-600 hover:bg-emerald-700 text-white py-3 px-6 rounded-2xl flex items-center justify-center gap-2 cursor-pointer shadow-md text-sm font-extrabold transition-all"
                             >
-                              <CheckCircle2 size={13} />
+                              <CheckCircle2 size={16} />
                               Selesai & Kirim Laporan Bukti
                             </button>
                           )}
@@ -683,7 +863,7 @@ export default function OperatorRoleDashboard({
                 <label className="text-slate-600 block">Foto Selfie Bukti Sesudah Pembersihan *</label>
                 <div className="p-4 bg-slate-50 border border-dashed border-gray-300 rounded-xl text-center space-y-1">
                   <Upload className="mx-auto text-primary" size={20} />
-                  <span className="text-[11px] text-slate-700 block font-bold">"wasteye_bukti_after.jpg"</span>
+                  <span className="text-[11px] text-slate-700 block font-bold">"Most_bukti_after.jpg"</span>
                   <span className="text-[9px] text-slate-400 block">Bukti foto berhasil dilampirkan otomatis</span>
                 </div>
               </div>

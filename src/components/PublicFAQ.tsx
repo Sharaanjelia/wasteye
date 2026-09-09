@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+﻿import React, { useState, useMemo } from 'react';
 import { HelpCircle, ChevronDown, Search, Info } from 'lucide-react';
 import { FAQItem } from '../types';
 
@@ -37,7 +37,7 @@ export default function PublicFAQ({ faqList }: PublicFAQProps) {
         {/* Title */}
         <div className="text-center space-y-2 mb-10">
           <h1 className="text-2xl md:text-4xl font-display font-bold text-slate-900 tracking-tight">
-            Pusat Bantuan & FAQ WastEye
+            Pusat Bantuan & FAQ Most
           </h1>
           <p className="text-slate-500 text-xs md:text-sm max-w-lg mx-auto">
             Temukan jawaban cepat seputar cara kerja sensor IoT volume sampah, CCTV pemantau, serta kredensial akun operator.

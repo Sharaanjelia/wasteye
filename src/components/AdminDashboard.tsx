@@ -214,6 +214,7 @@ export default function AdminDashboard({
         { id: 'dashboard', label: 'Dashboard Ringkasan', icon: <Activity size={18} /> },
         { id: 'monitoring', label: 'Monitoring TPS', icon: <MapPin size={18} /> },
         { id: 'dispatch', label: 'Penugasan Operator', icon: <ClipboardList size={18} /> },
+        { id: 'kendaraan', label: 'Monitoring Kendaraan', icon: <CheckCircle2 size={18} /> },
         { id: 'track', label: 'Lacak Petugas', icon: <UserCheck size={18} /> },
         { id: 'history', label: 'Riwayat Tugas', icon: <Layers size={18} /> },
         { id: 'profile', label: 'Profile Saya', icon: <User size={18} /> },
@@ -244,7 +245,7 @@ export default function AdminDashboard({
           <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-white font-black">
             W
           </div>
-          <span className="font-display font-extrabold text-sm tracking-tight text-slate-900">WastEye Portal</span>
+          <span className="font-display font-extrabold text-sm tracking-tight text-slate-900">Most Portal</span>
         </div>
         <button 
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -265,7 +266,7 @@ export default function AdminDashboard({
               W
             </div>
             <div>
-              <h1 className="text-sm font-extrabold font-display tracking-tight text-slate-900">WastEye Portal</h1>
+              <h1 className="text-sm font-extrabold font-display tracking-tight text-slate-900">Most Portal</h1>
               <span className="text-[10px] text-slate-500 font-semibold block mt-0.5 uppercase tracking-wider">DLH Kota Bandung</span>
             </div>
           </div>

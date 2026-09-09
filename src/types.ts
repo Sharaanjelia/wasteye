@@ -54,7 +54,7 @@ export interface FeedbackMessage {
   timestamp: string;
 }
 
-// URL Gambar Background Utama WastEye (Adobe Stock / Shutterstock ID #1627073752)
+// URL Gambar Background Utama Most (Adobe Stock / Shutterstock ID #1627073752)
 // Menampilkan bumi hijau, lumut, orang kertas bergandengan tangan, merepresentasikan smart city green technology.
-export const WASTE_EYE_BG_URL = "https://www.shutterstock.com/shutterstock/photos/1627073752/display_1500/stock-photo-group-of-paper-people-holding-hands-globe-1627073752.jpg";
+export const MOST_BG_URL = "https://www.shutterstock.com/shutterstock/photos/1627073752/display_1500/stock-photo-group-of-paper-people-holding-hands-globe-1627073752.jpg";
 

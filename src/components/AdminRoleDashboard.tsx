@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Database, Users, Settings, Activity, PlusCircle, Trash, Edit, 
   MapPin, Video, Lock, Shield, Eye, ShieldAlert, RefreshCw, Layers, 
-  DatabaseBackup, FileText, Check, X, Search
+  DatabaseBackup, FileText, Check, X, Search, AlertTriangle, CheckCircle2
 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import { TPS, NotificationItem } from '../types';
@@ -78,21 +78,46 @@ export default function AdminRoleDashboard({
   const [timezone, setTimezone] = useState('Asia/Jakarta (WIB)');
   const [notifVolumeCritical, setNotifVolumeCritical] = useState(true);
 
-  // Filters
+  // Toast Feedback State
+  const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
+  const showToast = (message: string, type: 'success' | 'info' | 'error' = 'success') => {
+    setToast({ message, type });
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  // Custom Destructive Confirmation Modal State
+  const [confirmModal, setConfirmModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    confirmText?: string;
+    onConfirm: () => void;
+    variant?: 'danger' | 'warning';
+  } | null>(null);
+
+  // Table Filters
+  const [tpsDistrictFilter, setTpsDistrictFilter] = useState('Semua');
+  const [userRoleFilter, setUserRoleFilter] = useState('Semua');
+
   const filteredTps = useMemo(() => {
-    return tpsList.filter(t => 
-      t.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      t.district.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [tpsList, searchQuery]);
+    return tpsList.filter(t => {
+      const matchSearch = t.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          t.district.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          t.address.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchDistrict = tpsDistrictFilter === 'Semua' || t.district === tpsDistrictFilter;
+      return matchSearch && matchDistrict;
+    });
+  }, [tpsList, searchQuery, tpsDistrictFilter]);
 
   const filteredUsers = useMemo(() => {
-    return users.filter(u => 
-      u.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-      u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      u.role.toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  }, [users, searchQuery]);
+    return users.filter(u => {
+      const matchSearch = u.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                          u.email.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          u.role.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchRole = userRoleFilter === 'Semua' || u.role === userRoleFilter;
+      return matchSearch && matchRole;
+    });
+  }, [users, searchQuery, userRoleFilter]);
 
   // Handlers
   const handleCreateTps = (e: React.FormEvent) => {
@@ -136,19 +161,27 @@ export default function AdminRoleDashboard({
     setIsAddTpsOpen(false);
     setNewTpsName('');
     setNewTpsAddress('');
-    alert(`Sukses: ${newTPS.name} berhasil dibuat dengan sensor IoT terintegrasi.`);
+    showToast(`Sukses: ${newTPS.name} berhasil dibuat dengan sensor IoT terintegrasi.`, 'success');
   };
 
   const handleDeleteTps = (id: string) => {
     const tpsToDelete = tpsList.find(t => t.id === id);
     if (!tpsToDelete) return;
 
-    if (confirm(`Apakah Anda yakin ingin menghapus "${tpsToDelete.name}" beserta satelit sensor IoT-nya dari database?`)) {
-      setTpsList(prev => prev.filter(t => t.id !== id));
-      setCameras(prev => prev.filter(c => c.tpsId !== id));
-      pushAuditLog('Hapus TPS', 'CRUD', `Menghapus permanent TPS ${tpsToDelete.name} beserta sensor ultrasonik terhubung.`);
-      alert('TPS berhasil dihapus secara permanen.');
-    }
+    setConfirmModal({
+      isOpen: true,
+      title: `Hapus Data ${tpsToDelete.name}?`,
+      message: `Tindakan ini permanen. Semua data riwayat telemetri volume sampah, satelit IoT ultrasonik, dan kamera PTZ terhubung akan terhapus dari sistem.`,
+      confirmText: 'Ya, Hapus Permanen',
+      variant: 'danger',
+      onConfirm: () => {
+        setTpsList(prev => prev.filter(t => t.id !== id));
+        setCameras(prev => prev.filter(c => c.tpsId !== id));
+        pushAuditLog('Hapus TPS', 'CRUD', `Menghapus permanent TPS ${tpsToDelete.name} beserta sensor ultrasonik terhubung.`);
+        setConfirmModal(null);
+        showToast(`TPS ${tpsToDelete.name} berhasil dihapus permanen.`, 'success');
+      }
+    });
   };
 
   const handleCreateUser = (e: React.FormEvent) => {
@@ -169,7 +202,7 @@ export default function AdminRoleDashboard({
     setNewUserOpen(false);
     setNewUserName('');
     setNewUserEmail('');
-    alert(`Akun baru untuk ${newUser.name} berhasil ditambahkan dan kredensial dikirim.`);
+    showToast(`Akun baru untuk ${newUser.name} (${newUser.role}) berhasil ditambahkan.`, 'success');
   };
 
   const handleCreateCamera = (e: React.FormEvent) => {
@@ -189,7 +222,7 @@ export default function AdminRoleDashboard({
     setIsAddCamModalOpen(false);
     setNewCamName('');
     setNewCamIp('192.168.12.');
-    alert('Kamera pengawas berhasil ditambahkan ke TPS.');
+    showToast(`Kamera "${newCam.name}" berhasil dihubungkan ke TPS.`, 'success');
   };
 
   const toggleUserStatus = (userId: string) => {
@@ -197,6 +230,7 @@ export default function AdminRoleDashboard({
       if (u.id === userId) {
         const nextStatus = u.status === 'Aktif' ? 'Nonaktif' : 'Aktif';
         pushAuditLog('Ubah Status Akun', 'System', `Mengubah status user ${u.name} menjadi ${nextStatus}`);
+        showToast(`Status user ${u.name} diubah menjadi ${nextStatus}.`, 'info');
         return { ...u, status: nextStatus };
       }
       return u;
@@ -204,11 +238,11 @@ export default function AdminRoleDashboard({
   };
 
   const triggerDbBackup = () => {
-    alert('Memulai pencadangan basis data WastEye MySQL/Postgres...');
+    showToast('Memulai pencadangan basis data relasional Most...', 'info');
     setTimeout(() => {
-      alert('Backup sukses! File "wasteye_backup_juli_2026.sql" disimpan dalam storage server.');
+      showToast('Backup sukses! File "Most_backup_juli_2026.sql" disimpan dalam storage server.', 'success');
       pushAuditLog('Backup Database Manual', 'Settings', 'Eksekusi pencadangan seluruh tabel database relasional');
-    }, 1000);
+    }, 1200);
   };
 
   return (
@@ -379,15 +413,31 @@ export default function AdminRoleDashboard({
                   Daftar seluruh tempat penampungan sementara ({tpsList.length} titik terdaftar)
                 </p>
               </div>
-              <div className="relative w-full md:w-80">
-                <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Cari TPS atau Kecamatan..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="search-modern w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50/80 border border-gray-200 text-[13px] text-slate-800 placeholder-slate-400 focus:outline-hidden focus:bg-white"
-                />
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+                {/* District Filter Dropdown */}
+                <select
+                  value={tpsDistrictFilter}
+                  onChange={(e) => setTpsDistrictFilter(e.target.value)}
+                  className="px-3.5 py-3 rounded-xl bg-slate-50/80 border border-gray-200 text-[13px] text-slate-700 font-semibold focus:outline-hidden focus:bg-white"
+                >
+                  <option value="Semua">Semua Kecamatan</option>
+                  <option value="Coblong">Coblong</option>
+                  <option value="Gedebage">Gedebage</option>
+                  <option value="Cibeunying Kidul">Cibeunying Kidul</option>
+                  <option value="Cicendo">Cicendo</option>
+                  <option value="Sukasari">Sukasari</option>
+                </select>
+
+                <div className="relative w-full sm:w-72">
+                  <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Cari TPS atau alamat..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="search-modern w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50/80 border border-gray-200 text-[13px] text-slate-800 placeholder-slate-400 focus:outline-hidden focus:bg-white"
+                  />
+                </div>
               </div>
             </div>
 
@@ -466,15 +516,29 @@ export default function AdminRoleDashboard({
                   Daftar keanggotaan operator & supervisor ({users.length} pengguna terdaftar)
                 </p>
               </div>
-              <div className="relative w-full md:w-80">
-                <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                <input
-                  type="text"
-                  placeholder="Cari nama, email, atau role pegawai..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="search-modern w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50/80 border border-gray-200 text-[13px] text-slate-800 placeholder-slate-400 focus:outline-hidden focus:bg-white"
-                />
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+                {/* Role Filter Dropdown */}
+                <select
+                  value={userRoleFilter}
+                  onChange={(e) => setUserRoleFilter(e.target.value)}
+                  className="px-3.5 py-3 rounded-xl bg-slate-50/80 border border-gray-200 text-[13px] text-slate-700 font-semibold focus:outline-hidden focus:bg-white"
+                >
+                  <option value="Semua">Semua Level Akses</option>
+                  <option value="Super Admin">Super Admin</option>
+                  <option value="Supervisor">Supervisor</option>
+                  <option value="Operator">Operator</option>
+                </select>
+
+                <div className="relative w-full sm:w-72">
+                  <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Cari nama atau email..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="search-modern w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50/80 border border-gray-200 text-[13px] text-slate-800 placeholder-slate-400 focus:outline-hidden focus:bg-white"
+                  />
+                </div>
               </div>
             </div>
 
@@ -621,7 +685,7 @@ export default function AdminRoleDashboard({
         <div className="space-y-4 animate-fade-in">
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
             <span className="text-xs font-bold font-mono text-slate-500 uppercase block border-b border-gray-150 pb-2">
-              AUDIT LOG KEAMANAN & AKTIVITAS SISTEM WASTEYE (LIVE TRACKING)
+              AUDIT LOG KEAMANAN & AKTIVITAS SISTEM Most (LIVE TRACKING)
             </span>
 
             <div className="space-y-2.5 max-h-96 overflow-y-auto">
@@ -656,7 +720,7 @@ export default function AdminRoleDashboard({
         <div className="space-y-4 animate-fade-in">
           <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-6">
             <h3 className="font-display font-bold text-xs text-slate-900 uppercase tracking-wider border-b border-gray-150 pb-2 mb-4">
-              Konfigurasi Hardware & Satelit IoT WastEye
+              Konfigurasi Hardware & Satelit IoT Most
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -954,6 +1018,70 @@ export default function AdminRoleDashboard({
                 Sinkronisasikan Kamera CCTV
               </button>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* FLOATING TOAST NOTIFICATION */}
+      {toast && (
+        <div className="fixed top-6 right-6 z-50 animate-bounce duration-300">
+          <div className={`px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 border text-sm font-bold ${
+            toast.type === 'success' 
+              ? 'bg-emerald-600 text-white border-emerald-500' 
+              : toast.type === 'error' 
+              ? 'bg-red-600 text-white border-red-500' 
+              : 'bg-slate-900 text-white border-slate-700'
+          }`}>
+            <CheckCircle2 size={18} className="shrink-0" />
+            <span>{toast.message}</span>
+          </div>
+        </div>
+      )}
+
+      {/* SAFETY CONFIRMATION MODAL (REPLACES NATIVE BROWSER CONFIRM) */}
+      {confirmModal && confirmModal.isOpen && (
+        <div className="fixed inset-0 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-fade-in">
+          <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl border border-gray-200 space-y-4 text-slate-800">
+            <div className="flex items-center gap-3">
+              <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                confirmModal.variant === 'danger' ? 'bg-red-100 text-red-600' : 'bg-amber-100 text-amber-600'
+              }`}>
+                {confirmModal.variant === 'danger' ? <Trash size={22} /> : <AlertTriangle size={22} />}
+              </div>
+              <div>
+                <h3 className="font-display font-extrabold text-slate-900 text-base">
+                  {confirmModal.title}
+                </h3>
+                <span className="text-[11px] font-mono text-red-500 font-bold uppercase block tracking-wider">
+                  Konfirmasi Tindakan Keamanan
+                </span>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3.5 rounded-2xl border border-gray-150">
+              {confirmModal.message}
+            </p>
+
+            <div className="flex gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setConfirmModal(null)}
+                className="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer transition-colors"
+              >
+                Batalkan
+              </button>
+              <button
+                type="button"
+                onClick={confirmModal.onConfirm}
+                className={`flex-1 py-2.5 px-4 text-white font-bold rounded-xl text-xs cursor-pointer shadow-md transition-all ${
+                  confirmModal.variant === 'danger' 
+                    ? 'bg-red-600 hover:bg-red-700 shadow-red-600/20' 
+                    : 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20'
+                }`}
+              >
+                {confirmModal.confirmText || 'Konfirmasi'}
+              </button>
+            </div>
           </div>
         </div>
       )}
