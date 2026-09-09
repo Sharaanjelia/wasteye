@@ -71,7 +71,7 @@ export default function Navbar({
               </div>
               <div className="text-left">
                 <span className="font-display font-extrabold text-xl tracking-tight text-slate-900 block leading-none">
-                  Most
+                  MOPS
                 </span>
                 <span className="text-[10px] font-mono text-slate-500 block mt-0.5 tracking-wider uppercase">
                   Bandung Digital Service
@@ -114,7 +114,7 @@ export default function Navbar({
                   className="flex items-center gap-2 bg-slate-50 hover:bg-slate-100 border border-gray-200 px-3 py-1.5 rounded-xl text-sm font-medium transition-all cursor-pointer"
                 >
                   <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold font-mono text-xs">
-                    W
+                    M
                   </div>
                   <span className="text-slate-700 font-bold text-xs">Akun Saya</span>
                   <ChevronDown size={14} className="text-slate-400" />
@@ -123,7 +123,7 @@ export default function Navbar({
                 {profileDropdownOpen && (
                   <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-gray-100 p-2 animate-fade-in z-50">
                     <div className="px-3 py-2 border-b border-gray-100">
-                      <p className="text-xs font-bold text-slate-900">Petugas Most</p>
+                      <p className="text-xs font-bold text-slate-900">Petugas MOPS</p>
                       <p className="text-[10px] text-slate-400 truncate">Dinas Lingkungan Hidup</p>
                     </div>
                     <button

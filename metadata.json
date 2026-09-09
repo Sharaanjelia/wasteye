@@ -1,6 +1,6 @@
-﻿{
-  "name": "Most",
-  "description": "Sistem Monitoring Tempat Penampungan Sementara (TPS) Kota Bandung Real-time",
+{
+  "name": "MOPS",
+  "description": "Sistem Monitoring & Operasional Persampahan (MOPS) Kota Bandung Real-time",
   "requestFramePermissions": ["geolocation"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

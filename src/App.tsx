@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import PublicHome from './components/PublicHome';
@@ -34,7 +34,7 @@ export default function App() {
   // On mount: restore session from localStorage if "Ingat akun saya" was checked
   useEffect(() => {
     try {
-      const savedSession = localStorage.getItem('Most_session');
+      const savedSession = localStorage.getItem('MOPS_session') || localStorage.getItem('Most_session');
       if (savedSession) {
         const session = JSON.parse(savedSession);
         if (session.email && session.role) {
@@ -46,6 +46,7 @@ export default function App() {
       }
     } catch {
       // If parsing fails, clear corrupted data
+      localStorage.removeItem('MOPS_session');
       localStorage.removeItem('Most_session');
     }
   }, []);
@@ -59,7 +60,7 @@ export default function App() {
 
     // Save session to localStorage if "Ingat akun saya" was checked
     if (remember) {
-      localStorage.setItem('Most_session', JSON.stringify({ email, role }));
+      localStorage.setItem('MOPS_session', JSON.stringify({ email, role }));
     }
   };
 
@@ -68,6 +69,7 @@ export default function App() {
     setOperatorEmail('');
     setCurrentTab('home');
     // Clear saved session on logout
+    localStorage.removeItem('MOPS_session');
     localStorage.removeItem('Most_session');
   };
 

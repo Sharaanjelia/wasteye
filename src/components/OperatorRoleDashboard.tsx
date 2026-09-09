@@ -863,7 +863,7 @@ export default function OperatorRoleDashboard({
                 <label className="text-slate-600 block">Foto Selfie Bukti Sesudah Pembersihan *</label>
                 <div className="p-4 bg-slate-50 border border-dashed border-gray-300 rounded-xl text-center space-y-1">
                   <Upload className="mx-auto text-primary" size={20} />
-                  <span className="text-[11px] text-slate-700 block font-bold">"Most_bukti_after.jpg"</span>
+                  <span className="text-[11px] text-slate-700 block font-bold">"MOPS_bukti_after.jpg"</span>
                   <span className="text-[9px] text-slate-400 block">Bukti foto berhasil dilampirkan otomatis</span>
                 </div>
               </div>

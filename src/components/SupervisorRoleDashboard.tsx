@@ -499,7 +499,7 @@ export default function SupervisorRoleDashboard({
                 Aksi Cepat Koordinator
               </span>
               <p className="text-slate-500 leading-relaxed text-[11px]">
-                Sistem Most mendeteksi tingkat volume sampah di wilayah Bandung Tengah secara berkelanjutan. Gunakan opsi di bawah untuk mempercepat pelaporan dinas.
+                Sistem MOPS mendeteksi tingkat volume sampah di wilayah Bandung Tengah secara berkelanjutan. Gunakan opsi di bawah untuk mempercepat pelaporan dinas.
               </p>
               
               <div className="space-y-2 pt-2">

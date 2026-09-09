@@ -243,9 +243,9 @@ export default function AdminDashboard({
       <div className="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex justify-between items-center z-45 shrink-0">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-primary flex items-center justify-center text-white font-black">
-            W
+            M
           </div>
-          <span className="font-display font-extrabold text-sm tracking-tight text-slate-900">Most Portal</span>
+          <span className="font-display font-extrabold text-sm tracking-tight text-slate-900">MOPS Portal</span>
         </div>
         <button 
           onClick={() => setSidebarOpen(!sidebarOpen)}
@@ -263,10 +263,10 @@ export default function AdminDashboard({
           {/* Brand logo container */}
           <div className="flex items-center gap-3 border-b border-gray-100 pb-5">
             <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white font-black font-display shadow-lg shadow-primary/20">
-              W
+              M
             </div>
             <div>
-              <h1 className="text-sm font-extrabold font-display tracking-tight text-slate-900">Most Portal</h1>
+              <h1 className="text-sm font-extrabold font-display tracking-tight text-slate-900">MOPS Portal</h1>
               <span className="text-[10px] text-slate-500 font-semibold block mt-0.5 uppercase tracking-wider">DLH Kota Bandung</span>
             </div>
           </div>

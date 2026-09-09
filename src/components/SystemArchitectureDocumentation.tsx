@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { 
   Users, Activity, Lock, Share2, Award, Shield, FileText, 
   Map, Lightbulb, UserCheck, BellRing, HelpCircle, GitBranch
@@ -16,7 +16,7 @@ export default function SystemArchitectureDocumentation() {
             ANALYST & DESIGN BLUEPRINT
           </span>
           <h2 className="text-xl md:text-2xl font-display font-extrabold text-white tracking-tight">
-            Analisis Sistem & Arsitektur Most
+            Analisis Sistem & Arsitektur MOPS
           </h2>
           <p className="text-xs text-slate-400 mt-1">
             Dokumentasi lengkap perancangan role, activity diagram, use case, dan workflow operasional lapangan.
@@ -81,10 +81,10 @@ export default function SystemArchitectureDocumentation() {
           <div className="bg-slate-900 p-5 rounded-2xl border border-slate-800 space-y-3">
             <h3 className="text-white font-display font-bold text-xs flex items-center gap-2">
               <Share2 size={14} className="text-amber-500" />
-              Siklus Kolaborasi Most (Real-time Closed-Loop System)
+              Siklus Kolaborasi MOPS (Real-time Closed-Loop System)
             </h3>
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              Sistem Most menggunakan konsep **Closed-Loop Workflow**. Data ditangkap oleh sensor ultrasonik IoT di TPS dan dikirimkan secara berkala. Saat volume mencapai batas kritis, sistem memicu notifikasi visual dan audio ke dashboard **Supervisor**. Supervisor menugaskan **Operator** yang aktif (sudah check-in). Operator merespons penugasan tersebut, melakukan pembersihan fisik, dan mengirimkan laporan penutupan tugas yang memulihkan volume sensor kembali normal.
+              Sistem MOPS menggunakan konsep **Closed-Loop Workflow**. Data ditangkap oleh sensor ultrasonik IoT di TPS dan dikirimkan secara berkala. Saat volume mencapai batas kritis, sistem memicu notifikasi visual dan audio ke dashboard **Supervisor**. Supervisor menugaskan **Operator** yang aktif (sudah check-in). Operator merespons penugasan tersebut, melakukan pembersihan fisik, dan mengirimkan laporan penutupan tugas yang memulihkan volume sensor kembali normal.
             </p>
 
             {/* Visual step-by-step workflow pipeline */}
@@ -189,7 +189,7 @@ export default function SystemArchitectureDocumentation() {
             <Shield className="text-rose-500 mt-0.5 flex-shrink-0" size={16} />
             <div className="text-[11px] leading-relaxed">
               <strong className="text-white block font-display mb-1">Prinsip Keamanan Hak Akses (Least Privilege Access Control)</strong>
-              Hak akses dalam Most diisolasi secara ketat demi mencegah kelalaian operasional. Operator dilarang keras mengubah konfigurasi hardware sensor IoT atau memodifikasi database user karena dapat mengganggu performa satelit pengawas.
+              Hak akses dalam MOPS diisolasi secara ketat demi mencegah kelalaian operasional. Operator dilarang keras mengubah konfigurasi hardware sensor IoT atau memodifikasi database user karena dapat mengganggu performa satelit pengawas.
             </div>
           </div>
         </div>
@@ -245,7 +245,7 @@ export default function SystemArchitectureDocumentation() {
               </div>
 
               <p className="text-[10px] text-slate-500 leading-relaxed text-center italic">
-                * Batasan Sistem Most menjaga agar data operasional harian terisolasi di sisi Supervisor dan Operator, sedangkan data struktural diisolasi untuk Admin.
+                * Batasan Sistem MOPS menjaga agar data operasional harian terisolasi di sisi Supervisor dan Operator, sedangkan data struktural diisolasi untuk Admin.
               </p>
             </div>
           </div>
@@ -364,7 +364,7 @@ export default function SystemArchitectureDocumentation() {
                 Integrasi Komunitas & Pelaporan Warga
               </h5>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                Membuka kanal pelaporan WhatsApp chatbot atau aplikasi seluler publik untuk warga Bandung, sehingga jika sensor IoT mengalami malfungsi, warga dapat mengirim foto TPS kotor yang akan divalidasi langsung oleh sistem Most.
+                Membuka kanal pelaporan WhatsApp chatbot atau aplikasi seluler publik untuk warga Bandung, sehingga jika sensor IoT mengalami malfungsi, warga dapat mengirim foto TPS kotor yang akan divalidasi langsung oleh sistem MOPS.
               </p>
             </div>
 

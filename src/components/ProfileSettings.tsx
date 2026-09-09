@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { User, Mail, Phone, Shield, Camera, Lock, CheckCircle2, AlertCircle, LogOut, Award } from 'lucide-react';
 
 interface ProfileSettingsProps {
@@ -72,7 +72,7 @@ export default function ProfileSettings({
     }
     
     // Success simulation
-    setSuccessMsg('Profil Anda berhasil diperbarui di sistem server Most.');
+    setSuccessMsg('Profil Anda berhasil diperbarui di sistem server MOPS.');
     pushAuditLog('Edit Profil Akun', 'System', `Memperbarui detail profil akun: ${fullName} (${email})`);
     
     setTimeout(() => {

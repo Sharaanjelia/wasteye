@@ -67,7 +67,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
   // Pre-fill email from saved session
   useEffect(() => {
     try {
-      const savedSession = localStorage.getItem('Most_session');
+      const savedSession = localStorage.getItem('MOPS_session') || localStorage.getItem('Most_session');
       if (savedSession) {
         const session = JSON.parse(savedSession);
         if (session.email) {
@@ -143,7 +143,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
     // Check if user already exists
     const userExists = registeredUsers.some(u => u.email.toLowerCase() === regEmail.toLowerCase());
     if (userExists) {
-      setErrorMessage('Email sudah terdaftar di sistem Most.');
+      setErrorMessage('Email sudah terdaftar di sistem MOPS.');
       return;
     }
 
@@ -245,7 +245,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
               <div>
                 <div className="flex items-center gap-1.5">
                   <span className="font-extrabold text-lg sm:text-xl text-slate-900 tracking-tight leading-none">
-                    Most
+                    MOPS
                   </span>
                   <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-[9px] font-bold text-[#1E4D2B] uppercase tracking-wide border border-emerald-100">
                     v2.5
@@ -257,7 +257,7 @@ export default function LoginView({ onLoginSuccess }: LoginViewProps) {
               </div>
             </div>
 
-            {/* Custom Modern Vector Illustration (Replacing Maranatha's Christmas tree with a beautiful, professional Most visual) */}
+            {/* Custom Modern Vector Illustration (Replacing Maranatha's Christmas tree with a beautiful, professional MOPS visual) */}
             <div className="relative z-10 my-8 flex items-center justify-center flex-1 animate-fade-in max-w-xs sm:max-w-md mx-auto">
               <div className="absolute w-[260px] h-[260px] bg-emerald-50 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse" />
               

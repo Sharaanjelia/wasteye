@@ -238,9 +238,9 @@ export default function AdminRoleDashboard({
   };
 
   const triggerDbBackup = () => {
-    showToast('Memulai pencadangan basis data relasional Most...', 'info');
+    showToast('Memulai pencadangan basis data relasional MOPS...', 'info');
     setTimeout(() => {
-      showToast('Backup sukses! File "Most_backup_juli_2026.sql" disimpan dalam storage server.', 'success');
+      showToast('Backup sukses! File "MOPS_backup_juli_2026.sql" disimpan dalam storage server.', 'success');
       pushAuditLog('Backup Database Manual', 'Settings', 'Eksekusi pencadangan seluruh tabel database relasional');
     }, 1200);
   };
@@ -685,7 +685,7 @@ export default function AdminRoleDashboard({
         <div className="space-y-4 animate-fade-in">
           <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm space-y-4">
             <span className="text-xs font-bold font-mono text-slate-500 uppercase block border-b border-gray-150 pb-2">
-              AUDIT LOG KEAMANAN & AKTIVITAS SISTEM Most (LIVE TRACKING)
+              AUDIT LOG KEAMANAN & AKTIVITAS SISTEM MOPS (LIVE TRACKING)
             </span>
 
             <div className="space-y-2.5 max-h-96 overflow-y-auto">
@@ -720,7 +720,7 @@ export default function AdminRoleDashboard({
         <div className="space-y-4 animate-fade-in">
           <div className="bg-white p-6 rounded-3xl border border-gray-200 shadow-sm space-y-6">
             <h3 className="font-display font-bold text-xs text-slate-900 uppercase tracking-wider border-b border-gray-150 pb-2 mb-4">
-              Konfigurasi Hardware & Satelit IoT Most
+              Konfigurasi Hardware & Satelit IoT MOPS
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

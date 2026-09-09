@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   Trash2, ShieldAlert, Video, Map, Bell, ArrowRight, CheckCircle2, 
   HelpCircle, ChevronDown, Award, Sparkles, TrendingUp, Cpu
@@ -43,8 +43,8 @@ export default function PublicHome({
 
   const localFaq = [
     {
-      q: 'Bagaimana Most mendeteksi ketinggian tumpukan sampah?',
-      a: 'Perangkat Most menggunakan sensor ultrasonik yang memancarkan sinyal gelombang ke permukaan tumpukan sampah untuk menghitung ruang sisa secara periodik dan akurat.'
+      q: 'Bagaimana MOPS mendeteksi ketinggian tumpukan sampah?',
+      a: 'Perangkat MOPS menggunakan sensor ultrasonik yang memancarkan sinyal gelombang ke permukaan tumpukan sampah untuk menghitung ruang sisa secara periodik dan akurat.'
     },
     {
       q: 'Apakah informasi ini terbuka untuk masyarakat Kota Bandung?',
@@ -117,7 +117,7 @@ export default function PublicHome({
                     </div>
                     <div>
                       <div className="text-xs font-mono opacity-80">DEVICES CONNECTED</div>
-                      <div className="font-display font-bold text-base">Most-Node v2.1</div>
+                      <div className="font-display font-bold text-base">MOPS-Node v2.1</div>
                     </div>
                     <div className="ml-auto bg-emerald-400 w-2.5 h-2.5 rounded-full animate-ping"></div>
                   </div>
@@ -204,7 +204,7 @@ export default function PublicHome({
                 Beban Tempat Penampungan Sementara (TPS) di Bandung kian hari kian meningkat seiring pertambahan populasi. Keterlambatan pengangkutan sering kali memicu penumpukan sampah liar di badan jalan.
               </p>
               <p className="text-slate-600 text-sm leading-relaxed mb-6">
-                Most hadir dengan menanamkan teknologi sensor jarak ultrasonik di wadah penampungan serta menempatkan IP Cam CCTV langsung di lokasi TPS. Data status volume dan feed live visual ini diproyeksikan ke sistem pusat DLH, memudahkan petugas lapangan mengatur armada penarik sampah secara presisi sebelum TPS kelebihan muatan.
+                MOPS hadir dengan menanamkan teknologi sensor jarak ultrasonik di wadah penampungan serta menempatkan IP Cam CCTV langsung di lokasi TPS. Data status volume dan feed live visual ini diproyeksikan ke sistem pusat DLH, memudahkan petugas lapangan mengatur armada penarik sampah secara presisi sebelum TPS kelebihan muatan.
               </p>
               <button
                 onClick={() => setCurrentTab('tentang')}
@@ -255,7 +255,7 @@ export default function PublicHome({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <span className="text-emerald-600 font-bold text-xs uppercase tracking-widest font-mono">SYSTEM FLOW</span>
-            <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-900 mt-2">Bagaimana Sistem Most Beroperasi?</h2>
+            <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-900 mt-2">Bagaimana Sistem MOPS Beroperasi?</h2>
             <p className="text-slate-500 text-xs md:text-sm mt-2">Sinergi antara perangkat keras di lapangan dengan dashboard pemantau digital.</p>
           </div>
 
@@ -273,7 +273,7 @@ export default function PublicHome({
             <div className="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3 shadow-xs">
               <div className="bg-emerald-50 text-emerald-600 w-12 h-12 rounded-xl flex items-center justify-center mx-auto text-lg font-bold font-display">3</div>
               <h4 className="font-bold text-slate-900 text-sm md:text-base">Proyeksi Web</h4>
-              <p className="text-slate-500 text-xs">Website Most memperbarui dashboard publik dan admin dalam hitungan detik.</p>
+              <p className="text-slate-500 text-xs">Website MOPS memperbarui dashboard publik dan admin dalam hitungan detik.</p>
             </div>
             <div className="bg-white p-6 rounded-2xl border border-slate-200 text-center space-y-3 shadow-xs">
               <div className="bg-emerald-50 text-emerald-600 w-12 h-12 rounded-xl flex items-center justify-center mx-auto text-lg font-bold font-display">4</div>
